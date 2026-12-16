@@ -1,0 +1,4 @@
+producao/render/
+producao/assets/win*.png
+producao/out/*.wav
+__pycache__/
