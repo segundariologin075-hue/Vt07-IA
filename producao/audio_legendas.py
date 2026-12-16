@@ -2,8 +2,8 @@
 import subprocess, numpy as np, wave, sys, re
 T=float(sys.argv[1]) if len(sys.argv)>1 else 10.0; SR=44100
 CUTS=[82/30,157/30,232/30]; HIT=[CUTS[1]]
-subprocess.run("espeak-ng -v pt-br -s 150 -p 38 -f narracao.txt -w out/voz_raw.wav",shell=True,check=True)
-subprocess.run(f"ffmpeg -v error -y -i out/voz_raw.wav -ar {SR} -ac 1 -af 'apad=whole_dur={T},atrim=0:{T}' out/voz.wav",shell=True,check=True)
+subprocess.run("python3 tts.py pm_alex 0.76 out/voz_raw.wav",shell=True,check=True)
+subprocess.run(f"ffmpeg -v error -y -i out/voz_raw.wav -ar {SR} -ac 1 -af 'adelay=150,apad=whole_dur={T},atrim=0:{T}' out/voz.wav",shell=True,check=True)
 n=int(T*SR); t=np.arange(n)/SR; rng=np.random.default_rng(1)
 def env(t0,dur,a=.02):
     e=np.zeros(n); i0=int(t0*SR); m=min(n-i0,int(dur*SR)); x=np.arange(m)/SR
