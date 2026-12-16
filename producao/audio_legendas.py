@@ -2,7 +2,7 @@
 import subprocess, numpy as np, wave, sys, re
 T=float(sys.argv[1]) if len(sys.argv)>1 else 10.0; SR=44100
 CUTS=[82/30,157/30,232/30]; HIT=[CUTS[1]]
-subprocess.run("python3 tts.py pm_alex 0.76 out/voz_raw.wav",shell=True,check=True)
+subprocess.run("python3 tts.py out/voz_raw.wav 9.3",shell=True,check=True)
 subprocess.run(f"ffmpeg -v error -y -i out/voz_raw.wav -ar {SR} -ac 1 -af 'adelay=150,apad=whole_dur={T},atrim=0:{T}' out/voz.wav",shell=True,check=True)
 n=int(T*SR); t=np.arange(n)/SR; rng=np.random.default_rng(1)
 def env(t0,dur,a=.02):
@@ -20,7 +20,7 @@ def wr(p,x):
     x=np.int16(np.clip(x/np.max(np.abs(x)+1e-9)*0.9,-1,1)*32767); w=wave.open(p,'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(x.tobytes()); w.close()
 wr("out/sfx.wav",sfx); wr("out/bed.wav",bed*.6+pulse)
 subprocess.run(f"""ffmpeg -v error -y -i out/voz.wav -i out/sfx.wav -i out/bed.wav -filter_complex "
-[0]highpass=f=90,equalizer=f=180:t=q:w=1:g=3,equalizer=f=3500:t=q:w=1:g=4,acompressor=threshold=-24dB:ratio=6:attack=5:release=80:makeup=6[v];
+[0]highpass=f=85,equalizer=f=160:t=q:w=1:g=3,equalizer=f=3500:t=q:w=1:g=2,equalizer=f=7500:t=q:w=2:g=-3,aecho=0.8:0.3:35:0.12,acompressor=threshold=-24dB:ratio=6:attack=5:release=80:makeup=6[v];
 [2]volume=0.18[b];[v]asplit[v1][v2];[b][v2]sidechaincompress=threshold=0.03:ratio=6:attack=10:release=250[bd];
 [1]volume=0.55[s];[v1][bd][s]amix=inputs=3:normalize=0,alimiter=limit=0.8,loudnorm=I=-14:TP=-1.5:LRA=3,aresample={SR},atrim=0:{T},aformat=channel_layouts=stereo[o]" -map "[o]" -t {T} out/audio.wav""",shell=True,check=True)
 # legendas: tempo proporcional ao nº de letras; só intervalos com voz
