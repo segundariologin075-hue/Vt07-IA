@@ -471,7 +471,7 @@ $('#tabs').onclick=e=>{
 S.chats.forEach(c=>{c.busy=false;c.msgs=c.msgs.filter(m=>!m.gen&&!m.typing);c.msgs.forEach(m=>{delete m.fresh})});
 if(!S.chats.length)newChat();else if(!cur())S.active=S.chats[0].id;
 render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&location.hostname!=='appassets.androidplatform.net')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>

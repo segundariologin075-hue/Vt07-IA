@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.vtsensi.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.vtsensi.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    def ksFile = rootProject.file('vtsensi.keystore')
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile ksFile
+                storePassword System.getenv('VT_KS_PASS') ?: 'vtsensi123'
+                keyAlias 'vtsensi'
+                keyPassword System.getenv('VT_KS_PASS') ?: 'vtsensi123'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    sourceSets {
+        main { assets.srcDir "$buildDir/web" }
+    }
+    lint {
+        checkReleaseBuilds false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// copia o site (index.html, manifest, ícones) da raiz do repositório para os assets do app
+tasks.register('copyWeb', Copy) {
+    from(rootProject.projectDir.parentFile) {
+        include 'index.html', 'manifest.webmanifest', 'icon-*.png'
+    }
+    into "$buildDir/web"
+}
+preBuild.dependsOn 'copyWeb'
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
