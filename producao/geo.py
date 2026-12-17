@@ -38,15 +38,20 @@ class MB:
             th=math.pi*j/rings; ph=2*math.pi*i/seg; return (cx+r*math.sin(th)*math.cos(ph),cy+r*math.sin(th)*math.sin(ph),cz+r*sz*math.cos(th))
         for j in range(rings):
             for i in range(seg): s.poly([V(i,j),V(i+1,j),V(i+1,j+1),V(i,j+1)])
-    def build(s,name,mat,loc=(0,0,0),rotz=0,bev=0,parent=None,rotx=0):
+    def build(s,name,mat,loc=(0,0,0),rotz=0,bev=0,parent=None,rotx=0,smooth=False,segs=3):
         if not s.f: return None
         me=bpy.data.meshes.new(name); me.from_pydata(s.v,[],s.f); me.update()
-        bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
+        bm=bmesh.new(); bm.from_mesh(me)
+        if smooth: bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5)
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
         mats=mat if isinstance(mat,(list,tuple)) else [mat]
         for mm in mats: me.materials.append(mm)
         for pl,mi in zip(me.polygons,s.m): pl.material_index=mi
         o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o)
         o.location=loc; o.rotation_euler=(rotx,0,rotz)
-        if bev: md=o.modifiers.new("b","BEVEL"); md.width=bev; md.segments=3; md.angle_limit=math.radians(50)
+        if bev: md=o.modifiers.new("b","BEVEL"); md.width=bev; md.segments=segs; md.angle_limit=math.radians(50)
+        if smooth:
+            for pl in me.polygons: pl.use_smooth=True
+            wn=o.modifiers.new("wn","WEIGHTED_NORMAL"); wn.keep_sharp=True; wn.weight=50
         if parent: o.parent=parent
         return o

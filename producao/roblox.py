@@ -101,35 +101,37 @@ def make_char(name,spec):
     if P["outfit"]=="hoodie": tm.box(-.5,.5,.12,.5,.8,1.55)
     if P["outfit"]=="dress": tm.box(-.82,.82,-.46,.46,-.62,.12)
     shirtmats=[shirt] if P["outfit"]!="overalls" else [mat(P["acc"],.75)]
-    torso=reg(tm.build("torso",shirtmats,(0,0,0),0,.05),loc=(0,0,1.4)); J["torso"]=torso
+    torso=reg(tm.build("torso",shirtmats,(0,0,0),0,.2,smooth=True,segs=6),loc=(0,0,1.4)); J["torso"]=torso
     tt=f"{A}/rb_{name}_torso.png"; torso_tex(tt,P["outfit"],P["shirt"],P.get("acc",(255,255,255)))
-    def plane(img,w,h,loc,parent,emit=.45):
-        bpy.ops.mesh.primitive_plane_add(size=1); o=bpy.context.object; o.scale=(w,h,1); o.rotation_euler=(math.pi/2,0,0); o.data.materials.append(texmat(img,emit)); o.parent=parent; o.location=loc; parts.append(o); return o
+    def plane(img,w,h,loc,parent,emit=.45,target=None):
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=20,y_subdivisions=20,size=1); o=bpy.context.object; o.scale=(w,h,1); o.rotation_euler=(math.pi/2,0,0); o.data.materials.append(texmat(img,emit)); o.parent=parent; o.location=loc; parts.append(o)
+        if target is not None:
+            sw=o.modifiers.new("sw","SHRINKWRAP"); sw.target=target; sw.wrap_method='PROJECT'; sw.use_project_z=True; sw.use_negative_direction=True; sw.use_positive_direction=False; sw.offset=.004
+        return o
     if P["outfit"]=="vest":
-        vm=MB(); vm.box(-.745,.745,-.385,.385,.02,1.4); vest=reg(vm.build("colete",mat(P["shirt"],.5,0),(0,0,0),0,.04),loc=(0,0,1.4))
-        # colete neon sobre camisa branca (mangas); cores: shirt=neon
-        plane(tt,1.49,1.38,(0,-.39,.72),torso)
+        vm=MB(); vm.box(-.745,.745,-.385,.385,.02,1.4); vest=reg(vm.build("colete",mat(P["shirt"],.5,0),(0,0,0),0,.2,smooth=True,segs=6),loc=(0,0,1.4))
+        plane(tt,1.49,1.38,(0,-.5,.72),torso,target=vest)
     elif P["outfit"]=="dress":
-        plane(tt,1.4,1.4,(0,-.3552,.7),torso)
-    else: plane(tt,1.4,1.4,(0,-.3552,.7),torso)
+        plane(tt,1.4,1.4,(0,-.5,.7),torso,target=torso)
+    else: plane(tt,1.4,1.4,(0,-.5,.7),torso,target=torso)
     # braços
     sleeve=mat(P.get("sleeve",P["shirt"] if P["outfit"]!="vest" else (250,250,250)),.75)
     for nm,sx in(("armL",-1),("armR",1)):
         am=MB(); am.box(-.35,.35,-.35,.35,-.72,0,0); am.box(-.35,.35,-.35,.35,-1.4,-.72,0 if longs else 1)
-        arm=reg(am.build(nm,[sleeve,skin],(0,0,0),0,.05),loc=(sx*1.05,0,2.8)); J[nm]=arm
+        arm=reg(am.build(nm,[sleeve,skin],(0,0,0),0,.17,smooth=True,segs=5),loc=(sx*1.05,0,2.8)); J[nm]=arm
     # pernas
     for nm,sx in(("legL",-1),("legR",1)):
         lm=MB(); short=P.get("shorts",False); dress=P["outfit"]=="dress"
         lm.box(-.35,.35,-.35,.35,-.6,0,0); lm.box(-.35,.35,-.35,.35,-1.12,-.6,1); lm.box(-.355,.355,-.46,.355,-1.4,-1.12,2)
         mats=[skin if dress else pants, skin if (short or dress) else pants, shoe]
-        leg=reg(lm.build(nm,mats,(0,0,0),0,.04),loc=(sx*.35,0,1.4)); J[nm]=leg
+        leg=reg(lm.build(nm,mats,(0,0,0),0,.15,smooth=True,segs=5),loc=(sx*.35,0,1.4)); J[nm]=leg
     # cabeça
-    hm=MB(); hm.box(-.4,.4,-.4,.4,0,.8); head=reg(hm.build("head",[skin],(0,0,0),0,.17),loc=(0,0,2.8)); J["head"]=head
+    hm=MB(); hm.box(-.4,.4,-.4,.4,0,.8); head=reg(hm.build("head",[skin],(0,0,0),0,.25,smooth=True,segs=7),loc=(0,0,2.8)); J["head"]=head
     # cabelo / acessórios
     hs=P.get("hairstyle","short"); hb=MB(); hmat=hairm
     if P.get("cap"):
         cm=MB(); cm.box(-.44,.44,-.44,.44,.58,.98,0); cm.box(-.45,.45,-.45,.45,.58,.72,1); cm.box(-.38,.38,-.7,-.4,.58,.66,1); cm.box(-.07,.07,-.47,-.44,.8,.92,2)
-        reg(cm.build("quepe",[mat((250,250,250),.6),mat((22,22,26),.5),mat((226,184,44),.3)],(0,0,0),0,.05),parent=head)
+        reg(cm.build("quepe",[mat((250,250,250),.6),mat((22,22,26),.5),mat((226,184,44),.3)],(0,0,0),0,.1,smooth=True,segs=4),parent=head)
     elif hair_ok(P):
         if hs in("short","long","bun","ponytail"): hb.box(-.43,.43,-.43,.43,.66,.9); hb.box(-.43,.43,.24,.43,.0,.8); hb.box(-.43,-.31,-.43,.43,.5,.78); hb.box(.31,.43,-.43,.43,.5,.78); hb.box(-.43,.43,-.43,-.3,.62,.84)
         if hs=="long": hb.box(-.46,.46,.26,.46,-.7,.82); hb.box(-.46,-.34,-.2,.4,-.6,.7); hb.box(.34,.46,-.2,.4,-.6,.7)
@@ -140,12 +142,12 @@ def make_char(name,spec):
         if hs=="spiky":
             hb.box(-.43,.43,-.43,.43,.66,.86); hb.box(-.43,.43,.24,.43,.0,.8)
             for (x,y) in((-.3,-.2),(0,-.28),(.3,-.2),(-.2,.15),(.2,.15)): hb.pyramid(x,y,.84,.13,.34)
-        reg(hb.build("cabelo",[hairm],(0,0,0),0,.04),parent=head)
+        reg(hb.build("cabelo",[hairm],(0,0,0),0,.09,smooth=True,segs=4),parent=head)
     # rostos (um por expressão)
     FACES={}
     for ex in P.get("exprs",["neutral"]):
         fp=f"{A}/rb_{name}_{ex}.png"; face_tex(fp,ex,P.get("fem",False),P.get("glasses",False),P.get("beard"),P.get("freckles",False),P.get("hair",(50,35,25)) or (50,35,25))
-        FACES[ex]=plane(fp,.8,.8,(0,-.402,.4),head,.5)
+        FACES[ex]=plane(fp,.8,.8,(0,-.5,.4),head,.5,target=head)
     J["rig"]=rig; return dict(name=name,root=root,parts=parts+[rig],faces=FACES,J=J)
 def hair_ok(P): return bool(P.get("hair")) and P.get("hairstyle","short")!="bald"
 # ---------- poses / animação ----------
