@@ -1,11 +1,15 @@
 """Construtor de malhas rápido (sem bpy.ops): MB acumula vértices/faces e gera 1 objeto por material."""
 import bpy, bmesh, math
 class MB:
-    def __init__(s): s.v=[]; s.f=[]
-    def poly(s,pts): i=len(s.v); s.v+=[tuple(p) for p in pts]; s.f.append(tuple(range(i,i+len(pts))))
-    def box(s,x0,x1,y0,y1,z0,z1):
+    def __init__(s): s.v=[]; s.f=[]; s.m=[]
+    def poly(s,pts,mi=0): i=len(s.v); s.v+=[tuple(p) for p in pts]; s.f.append(tuple(range(i,i+len(pts)))); s.m.append(mi)
+    def box(s,x0,x1,y0,y1,z0,z1,mi=0):
         P=[(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0),(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)]
-        for q in((0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)): s.poly([P[i] for i in q])
+        for q in((0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)): s.poly([P[i] for i in q],mi)
+    def pyramid(s,cx,cy,z0,b,h,mi=0):
+        P=[(cx-b,cy-b,z0),(cx+b,cy-b,z0),(cx+b,cy+b,z0),(cx-b,cy+b,z0)]; T=(cx,cy,z0+h)
+        s.poly(P,mi)
+        for i in range(4): s.poly([P[i],P[(i+1)%4],T],mi)
     def cbox(s,c,sz,rotz=0):   # caixa centrada, com rotação em Z
         cx,cy,cz=c; hx,hy,hz=sz[0]/2,sz[1]/2,sz[2]/2; ca,sa=math.cos(rotz),math.sin(rotz)
         def R(x,y,z): return (cx+x*ca-y*sa,cy+x*sa+y*ca,cz+z)
@@ -38,7 +42,10 @@ class MB:
         if not s.f: return None
         me=bpy.data.meshes.new(name); me.from_pydata(s.v,[],s.f); me.update()
         bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
-        o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(mat)
+        mats=mat if isinstance(mat,(list,tuple)) else [mat]
+        for mm in mats: me.materials.append(mm)
+        for pl,mi in zip(me.polygons,s.m): pl.material_index=mi
+        o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o)
         o.location=loc; o.rotation_euler=(rotx,0,rotz)
         if bev: md=o.modifiers.new("b","BEVEL"); md.width=bev; md.segments=3; md.angle_limit=math.radians(50)
         if parent: o.parent=parent

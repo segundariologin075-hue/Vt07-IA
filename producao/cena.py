@@ -218,59 +218,53 @@ SIGNS={}
 for nn in("0","1","2","10","30"):
     TX.placa(A+f"/placa_{nn}.png",nn); bpy.ops.mesh.primitive_plane_add(size=1,location=(8.4,22,5.2)); f_=bpy.context.object; f_.scale=(7.6,7.6,1)
     f_.rotation_euler=(math.pi/2,0,-math.pi/2); f_.data.materials.append(tex_mat(A+f"/placa_{nn}.png",emit=.12,rough=.5)); f_.name="sign_"+nn; SPR["sign_"+nn]=f_
-# ---------- sprites ----------
-def sprite(img,loc,h,name,shadow=True,w_ratio=300/640,bobber=True):
-    bpy.ops.mesh.primitive_plane_add(size=1,location=loc); o=bpy.context.object; o.name=name
-    o.scale=(h*w_ratio,h,1); o.rotation_euler=(math.pi/2,0,0)
-    o.data.materials.append(tex_mat(A+"/"+img,emit=.55,alpha=True)); o.location.z=loc[2]+h/2
-    c=o.constraints.new('TRACK_TO'); c.up_axis='UP_Y'; c.track_axis='TRACK_Z'
-    SPR[name]=o
-    if shadow:
-        bpy.ops.mesh.primitive_plane_add(size=1,location=(loc[0],loc[1],loc[2]+.03)); s=bpy.context.object; s.scale=(h*.55,h*.28,1)
-        s.data.materials.append(tex_mat(A+"/sombra.png",alpha=True,emit=0)); SH.append((o,s))
-    return o
-BOBS=[]
-def S(img,loc,h,name,**kw): o=sprite(img,loc,h,name,**kw); BOBS.append(o); return o
-S("chief_neutral.png",(-0.2,15.5,0),3.5,"chief_n"); S("chief_point.png",(-0.2,15.5,0),3.5,"chief_p"); S("chief_happy.png",(-0.2,15.5,0),3.5,"chief_h")
-S("chief_point.png",(7.0,19,0),3.2,"chief_sign"); S("chief_happy.png",(7.0,19,0),3.2,"chief_sign_h"); S("chief_point.png",(4.2,-74,0),3.4,"chief_stop")
-for j,(i,x,y) in enumerate(((0,-1.5,-109.5),(2,0.3,-114),(4,3.4,-106),(5,-3.2,-112))): S(f"ped{i}_sweat.png",(x,y,0),2.9,f"pw{j}")
-for j,(i,x,y) in enumerate(((1,6.8,-98),(3,7.5,-101),(5,6.3,-104))): S(f"ped{i}_idle.png",(x,y,0),3.0,f"ps{j}")
-for i in range(6):
-    S(f"ped{i}_idle.png",(6.6+(i%2)*.5,16.5+i*1.5,0),3.0,f"pi{i}"); S(f"ped{i}_happy.png",(6.6+(i%2)*.5,16.5+i*1.5,0),3.0,f"ph{i}")
-WALK=[]
-for i in range(6):
-    a=sprite(f"ped{i}_walkA.png",(6.8,12+i*2.0,0),3.0,f"wa{i}"); b=sprite(f"ped{i}_walkB.png",(6.8,12+i*2.0,0),3.0,f"wb{i}"); WALK.append((a,b,i))
+# ---------- personagens estilo Roblox (3D) ----------
+import roblox as R, personagens as PS
+CHARS={n:R.make_char(n,sp) for n,sp in PS.SPECS.items()}
+for ch in CHARS.values(): ch["J"]["head"].scale=(1.25,1.25,1.25)
 # ---------- interior do carro ----------
 CX,CY=3.2,-150
 cint=mat((.12,.12,.14),.7); seat=mat((.3,.2,.15),.8)
-box((CX,CY-.2,-.05),(2.0,4.4,.1),cint); box((CX,CY+1.5,.9),(1.9,.9,.8),cint,bev=.1)
+box((CX,CY-.2,-.05),(2.0,4.4,.1),cint); box((CX,CY+1.6,.9),(1.9,.9,.8),cint,bev=.1)
 box((CX-.6,CY-1.1,.75),(.8,.25,1.1),seat,bev=.08); box((CX-.6,CY-.5,.45),(.8,1.0,.25),seat,bev=.08); box((CX+.6,CY-.9,.7),(.8,.25,1.0),seat,bev=.08)
 for sx in(-1,1): box((CX+sx*.98,CY-.2,1.0),(.12,3.2,1.2),cint,bev=.03); box((CX+sx*.95,CY+1.1,1.5),(.08,.12,1.2),cint)
-bpy.ops.mesh.primitive_torus_add(location=(CX-.6,CY+.5,1.12),major_radius=.48,minor_radius=.055,rotation=(math.radians(62),0,0)); wheel=bpy.context.object; wheel.data.materials.append(mat((.04,.04,.04),.4))
-cyl((CX-.6,CY+.5,1.12),.14,.1,mat((.7,.7,.72),.3,metal=1),rot=(math.radians(62),0,0))
-sprite("driver_smug.png",(CX-.6,CY-.2,.35),2.5,"drv_smug",shadow=False); sprite("driver_calm.png",(CX-.6,CY-.2,.35),2.5,"drv_calm",shadow=False)
+bpy.ops.mesh.primitive_torus_add(location=(CX-.6,CY+.95,1.45),major_radius=.48,minor_radius=.055,rotation=(math.radians(62),0,0)); wheel=bpy.context.object; wheel.data.materials.append(mat((.04,.04,.04),.4))
+cyl((CX-.6,CY+.95,1.45),.14,.1,mat((.7,.7,.72),.3,metal=1),rot=(math.radians(62),0,0))
 # ---------- roteiro de planos (tempo ancorado nas frases da narração) ----------
-SH_=[]  # (t, nome, cam(p0,p1,t0,t1,lens), vis, sfx[(t,tipo,args...)])
-def sh(t,nome,cam,vis,sfx=()): SH_.append(dict(t=t,nome=nome,cam=cam,vis=list(vis),sfx=list(sfx)))
-CH=(-0.2,15.5)
-sh(0.0,"aerea",((-6,-30,38),(2,25,14),(0,70,2),(0,40,3),24),[],[(.5,"passby",1.6,150,95,1,1),(1.4,"passby",1.4,130,85,-1,.8),(2.0,"horn",.35,.2,.6)])
-sh(at(1),"acidente",((-9,-88,5.5),(-6,-92,4.0),(0,-110,1.2),(0,-110,1.4),28),["pw0","pw1","pw2","pw3"],[(.15,"crash"),(.7,"horn",.5,.4,-.3),(1.5,"horn",.35,.3,.4)])
-sh(at(1,2.2),"indiferentes",((1,-92,1.6),(0.5,-93,1.6),(6.8,-100,1.8),(6.8,-100,1.8),30),["ps0","ps1","ps2"],[(.4,"horn",.3,.2,.5),(1.0,"passby",1.4,140,90,-1,.7)])
-sh(at(2),"chefe_revela",((0.8,2,0.5),(0.6,5,0.7),(CH[0],CH[1],2.2),(CH[0],CH[1],2.4),26),["chief_n"],[(.9,"whistle")])
-sh(at(2,1.5),"chefe_close",((1.5,11,2.3),(1.2,12.2,2.3),(CH[0],CH[1],2.6),(CH[0],CH[1],2.7),40),["chief_p"],[(.2,"passby",1.4,150,95,1,.7)])
-sh(at(3),"placas_pare",((0.3,-58,2.3),(-.2,-64,2.4),(0,-84,2.3),(0,-86,2.3),32),["chief_stop"],[(.5,"horn",.3,.3,.3),(1.2,"whistle")])
-sh(at(3,2.3),"motorista_ri",((CX+1.5,CY+3.4,1.8),(CX+1.2,CY+3.0,1.75),(CX-.6,CY-.2,1.7),(CX-.6,CY-.2,1.75),30),["drv_smug"],[(0,"engine",2.3)])
-sh(at(4),"placa_revela",((-1,8,1.2),(3.2,15.5,5.4),(8.4,22,3.5),(8.4,22,5.2),30),["sign_0","chief_sign"],[(.3,"passby",1.5,150,95,1,.8)])
-sh(at(4,2.6),"placa_chefe",((4.2,17.5,4.0),(5.2,19,4.4),(8.4,22,4.8),(8.4,22,5.0),34),["sign_0","chief_sign"],[(0,"boom"),(.1,"clicks",7),(1.55,"ding",1568,.35)])
-sh(at(5),"pedestres_passam",((2.5,10,1.9),(2.5,12,1.9),(6.8,16,1.9),(6.8,14,1.9),30),["sign_0"]+[f"w{k}{i}" for i in range(6) for k in "ab"],[(.2,"passby",1.4,140,90,-1,.7)])
-sh(at(6),"todos_olham",((0,27,2.4),(1,25,2.6),(7.2,19,2.2),(7.2,19,2.4),30),["sign_0"]+[f"pi{i}" for i in range(6)],[(.6,"murmur",1.2)])
-sh(at(6,1.9),"motorista_cuidado",((CX+1.9,CY+2.7,1.7),(CX+1.6,CY+2.4,1.7),(CX-.6,CY-.2,1.65),(CX-.6,CY-.2,1.7),34),["drv_calm"],[(0,"engine",1.9)])
-sh(at(7),"placa_1",((4,14,4.2),(3.4,15,4.4),(8.4,22,5),(8.4,22,5.2),34),["sign_1","chief_sign"],[(0,"clicks",5),(.3,"ding",1568,.3)])
-sh(at(7,.95),"placa_2",((-1,18,4),(1,19,4.2),(8.4,22,5.2),(8.4,22,5.2),30),["sign_2","chief_sign"],[(0,"clicks",5),(.3,"ding",1760,.3)])
-sh(at(7,1.9),"placa_10",((5,10,3.0),(4.4,12,3.3),(8.4,22,5.3),(8.4,22,5.3),32),["sign_10","chief_sign"],[(0,"clicks",6),(.3,"ding",1976,.3)])
-sh(at(8),"placa_30",((-3,8,2.8),(4,14,5.0),(8.4,22,5.3),(8.4,22,5.4),28),["sign_30","chief_sign_h"]+[f"ph{i}" for i in range(6)],[(0,"clicks",8),(.4,"ding",1568,.4),(.5,"applause",1.7)])
-sh(at(9),"aerea_ordem",((6,-10,22),(-4,40,16),(0,60,2),(0,45,2),26),[],[(.2,"passby",1.6,150,95,1,.8),(1.0,"passby",1.4,130,85,-1,.7)])
-sh(at(9,1.8),"chefe_final",((-1.2,3,1.5),(-0.9,6,1.7),(CH[0],CH[1],2.5),(CH[0],CH[1],2.6),30),["chief_h"],[(.2,"screech",.9),(1.3,"ding",1318,.3)])
+SH_=[]
+def C(n,pos,look=None,pose="idle",expr="neutral",end=None,ph=0.0,z=0.0,yaw=None):
+    if yaw is None:
+        yaw=math.atan2(look[0]-pos[0],-(look[1]-pos[1])) if look else 0.0
+    return dict(n=n,pos=(pos[0],pos[1],z),end=(end[0],end[1],z) if end else None,yaw=yaw,pose=pose,expr=expr,ph=ph)
+def sh(t,nome,cam,vis,sfx=(),chars=()): SH_.append(dict(t=t,nome=nome,cam=cam,vis=list(vis),sfx=list(sfx),chars=list(chars)))
+CH=(-0.2,15.5); SGN=(8.4,22)
+sh(0.0,"aerea",((-6,-30,38),(2,25,14),(0,70,2),(0,40,3),24),[],[(.5,"passby",1.6,150,95,1,1),(1.4,"passby",1.4,130,85,-1,.8),(2.0,"horn",.35,.2,.6)],[C("chefe",CH,(-6,-30),"idle"),C("p1",(6.8,18),(-6,-30),"idle"),C("p4",(6.4,22),(-6,-30),"idle")])
+cw=(-9,-88)
+sh(at(1),"acidente",((-9,-88,5.5),(-6,-92,4.0),(0,-110,1.2),(0,-110,1.4),28),[],[(.15,"crash"),(.7,"horn",.5,.4,-.3),(1.5,"horn",.35,.3,.4)],
+   [C("p0",(-1.5,-109.5),cw,"panic","sweat",ph=0),C("p2",(.3,-114),cw,"panic","sweat",ph=1.5),C("p4",(3.4,-106),cw,"panic","sweat",ph=3),C("p5",(-3.2,-112),cw,"panic","sweat",ph=4.5)])
+ci=(1,-92)
+sh(at(1,2.2),"indiferentes",((1,-92,1.6),(0.5,-93,1.6),(6.8,-100,2.2),(6.8,-100,2.4),30),[],[(.4,"horn",.3,.2,.5),(1.0,"passby",1.4,140,90,-1,.7)],
+   [C("p1",(6.8,-98),ci,"idle"),C("p3",(7.5,-101),ci,"idle"),C("p5",(6.3,-104),ci,"idle")])
+cc=(0.7,3.5)
+sh(at(2),"chefe_revela",((0.8,2,0.5),(0.6,5,0.7),(CH[0],CH[1],2.4),(CH[0],CH[1],2.6),26),[],[(.9,"whistle")],[C("chefe",CH,cc,"hips")])
+sh(at(2,1.5),"chefe_close",((1.5,10,2.8),(1.2,11.2,2.9),(CH[0],CH[1],3.0),(CH[0],CH[1],3.1),38),[],[(.2,"passby",1.4,150,95,1,.7)],[C("chefe",CH,(1.3,11),"point")])
+sh(at(3),"placas_pare",((0.3,-58,2.6),(-.2,-64,2.7),(0,-84,2.6),(0,-86,2.6),32),[],[(.5,"horn",.3,.3,.3),(1.2,"whistle")],[C("chefe",(4.2,-74),(0.3,-60),"point")])
+sh(at(3,2.3),"motorista_ri",((CX+1.5,CY+3.4,2.2),(CX+1.2,CY+3.0,2.15),(CX-.6,CY-.2,2.1),(CX-.6,CY-.2,2.15),30),[],[(0,"engine",2.3)],[C("drv",(CX-.6,CY-.3),yaw=math.pi,pose="sit",expr="smug",z=-.8)])
+sh(at(4),"placa_revela",((-1,8,1.2),(3.2,15.5,5.4),(8.4,22,3.5),(8.4,22,5.2),30),["sign_0"],[(.3,"passby",1.5,150,95,1,.8)],[C("chefe",(7.0,16.2),(1,10),"point")])
+sh(at(4,2.6),"placa_chefe",((4.2,17.5,4.0),(5.2,19,4.4),(8.4,22,4.8),(8.4,22,5.0),34),["sign_0"],[(0,"boom"),(.1,"clicks",7),(1.55,"ding",1568,.35)],[C("chefe",(7.0,16.2),(4.2,17.5),"point")])
+sh(at(5),"pedestres_passam",((-1.5,5,2.3),(-1.5,8,2.3),(6.8,17,2.2),(6.8,15,2.2),30),["sign_0"],[(.2,"passby",1.4,140,90,-1,.7)],
+   [C(f"p{i}",(6.8,12+i*2.0),end=(6.8,12+i*2.0-5.5),pose="walk",ph=i*1.1,yaw=0) for i in range(6)])
+sh(at(6),"todos_olham",((0,27,2.4),(1,25,2.6),(7.2,19,2.4),(7.2,19,2.6),30),["sign_0"],[(.6,"murmur",1.2)],
+   [C(f"p{i}",(6.2+(i%2)*.7,15.5+i*1.5),SGN,"idle") for i in range(6)])
+sh(at(6,1.9),"motorista_cuidado",((CX+1.9,CY+2.7,2.1),(CX+1.6,CY+2.4,2.1),(CX-.6,CY-.2,2.05),(CX-.6,CY-.2,2.1),34),[],[(0,"engine",1.9)],[C("drv",(CX-.6,CY-.3),yaw=math.pi,pose="sit",expr="calm",z=-.8)])
+sh(at(7),"placa_1",((4,14,4.2),(3.4,15,4.4),(8.4,22,5),(8.4,22,5.2),34),["sign_1"],[(0,"clicks",5),(.3,"ding",1568,.3)],[C("chefe",(7.0,16.2),(4,14),"point")])
+sh(at(7,.95),"placa_2",((-1,18,4),(1,19,4.2),(8.4,22,5.2),(8.4,22,5.2),30),["sign_2"],[(0,"clicks",5),(.3,"ding",1760,.3)],[C("chefe",(7.0,16.2),(-1,18),"point")])
+sh(at(7,1.9),"placa_10",((5,10,3.0),(4.4,12,3.3),(8.4,22,5.3),(8.4,22,5.3),32),["sign_10"],[(0,"clicks",6),(.3,"ding",1976,.3)],[C("chefe",(7.0,16.2),(5,10),"point")])
+cm=(1,11)
+sh(at(8),"placa_30",((-3,8,2.8),(4,14,5.0),(8.4,22,5.3),(8.4,22,5.4),28),["sign_30"],[(0,"clicks",8),(.4,"ding",1568,.4),(.5,"applause",1.7)],
+   [C("chefe",(7.4,14.4),cm,"cheer","happy")]+[C(f"p{i}",(5.8+(i%2)*.8,15.3+i*1.5),cm,"cheer","happy",ph=i*.9) for i in range(6)])
+sh(at(9),"aerea_ordem",((6,-10,22),(-4,40,16),(0,60,2),(0,45,2),26),[],[(.2,"passby",1.6,150,95,1,.8),(1.0,"passby",1.4,130,85,-1,.7)],[])
+sh(at(9,1.8),"chefe_final",((-1.2,3,1.9),(-0.9,6,2.1),(CH[0],CH[1],2.9),(CH[0],CH[1],3.0),30),[],[(.2,"screech",.9),(1.3,"ding",1318,.3)],[C("chefe",CH,(-1,4),"wave","happy")])
 SH_.append(dict(t=TOTAL))
 # ---------- câmeras ----------
 def mkcam(name,lens):
@@ -278,42 +272,32 @@ def mkcam(name,lens):
     t=bpy.data.objects.new(name+"t",None); sc.collection.objects.link(t); c=o.constraints.new('TRACK_TO'); c.target=t; c.track_axis='TRACK_NEGATIVE_Z'; c.up_axis='UP_Y'; return o,t
 bpy.context.preferences.edit.keyframe_new_interpolation_type='BEZIER'
 def key(o,f,loc): o.location=loc; o.keyframe_insert("location",frame=f)
-VK={}   # objeto -> {frame: oculto}
 for idx,s_ in enumerate(SH_[:-1]):
     fa=fr(s_["t"]); fb=fr(SH_[idx+1]["t"])-1; p0,p1,t0,t1,lens=s_["cam"]
     o,t=mkcam(s_["nome"],lens); key(o,fa,p0); key(o,fb,p1); key(t,fa,t0); key(t,fb,t1)
     sc.timeline_markers.new(s_["nome"],frame=fa).camera=o
     s_["fa"],s_["fb"]=fa,fb
-    for nm,ob in SPR.items():
-        VK.setdefault(ob,{})[fa]=(nm not in s_["vis"])
-# pedestres andando: alterna pernas e desloca pela calçada no plano "pedestres_passam"
-w_shot=[s_ for s_ in SH_[:-1] if s_["nome"]=="pedestres_passam"][0]; wa,wb=w_shot["fa"],w_shot["fb"]
+# ---------- personagens: posição, pose, expressão e visibilidade por plano ----------
 bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
-for a,b,i in WALK:
-    y0=a.location.y
-    for ob in(a,b):
-        ob.location.y=y0; ob.keyframe_insert("location",index=1,frame=wa); ob.location.y=y0-5.5; ob.keyframe_insert("location",index=1,frame=wb)
-    for f in range(wa,wb+1,5):
-        VK[a][f]=not((f//5+i)%2==0); VK[b][f]=not((f//5+i)%2==1)
-    VK[a][wb+1]=True; VK[b][wb+1]=True
-# respiração/balanço dos personagens parados
-bpy.context.preferences.edit.keyframe_new_interpolation_type='BEZIER'
-for j,ob in enumerate(BOBS):
-    base=ob.location.z
-    for f in range(1,NF+1,6):
-        ob.location.z=base+.05*abs(math.sin((f+j*5)/9.0)); ob.keyframe_insert("location",index=2,frame=f)
-    ob.location.z=base
+VK={}
+for s_ in SH_[:-1]:
+    fa,fb=s_["fa"],s_["fb"]; used={c["n"]:c for c in s_["chars"]}
+    for nm,ob in SPR.items(): VK.setdefault(ob,{})[fa]=(nm not in s_["vis"])
+    for nm,ch in CHARS.items():
+        on=nm in used
+        for ob in ch["parts"]: VK.setdefault(ob,{})[fa]=not on
+        for ex,fp in ch["faces"].items(): VK.setdefault(fp,{})[fa]=not(on and used[nm]["expr"]==ex)
+        if on:
+            c=used[nm]; r=ch["root"]
+            r.location=c["pos"]; r.rotation_euler=(0,0,c["yaw"]); r.keyframe_insert("location",frame=fa); r.keyframe_insert("rotation_euler",frame=fa)
+            r.location=c["end"] or c["pos"]; r.keyframe_insert("location",frame=fb); r.keyframe_insert("rotation_euler",frame=fb)
+            R.pose_keys(ch,fa,fb,c["pose"],c["ph"])
 for ob,d in VK.items():
     for f in sorted(d): ob.hide_render=d[f]; ob.keyframe_insert("hide_render",frame=f)
-for o_,s_ in SH:
-    cn=s_.constraints.new('COPY_LOCATION'); cn.target=o_; cn.use_z=False
-    if o_ in VK:
-        for f in sorted(VK[o_]): s_.hide_render=VK[o_][f]; s_.keyframe_insert("hide_render",frame=f)
 # volante e fumaça
 for f in range(1,NF+1,2): wheel.rotation_euler[1]=math.radians(2.5*math.sin(f*.5)); wheel.keyframe_insert("rotation_euler",frame=f)
 smoke.location.z=0; smoke.keyframe_insert("location",index=2,frame=1); smoke.location.z=1.2; smoke.keyframe_insert("location",index=2,frame=NF)
 # tráfego (mais lento: 900 quadros)
-bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
 for e in CARS:
     sp=random.uniform(.03,.055); d=1 if e.children[0].location.x>0 else -1
     e.location=(0,0,0); e.keyframe_insert("location",frame=1); e.location=(0,d*sp*NF,0); e.keyframe_insert("location",frame=NF)
