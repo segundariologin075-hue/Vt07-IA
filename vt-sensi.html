@@ -61,9 +61,9 @@ form button{width:48px;height:48px;border-radius:50%;border:0;background:var(--b
 
 <script>
 const $=s=>document.querySelector(s);
-const BR={samsung:'Samsung',motorola:'Motorola',xiaomi:'Xiaomi / Redmi / POCO',iphone:'iPhone',realme:'Realme / Oppo',vivo:'Vivo',infinix:'Infinix / Tecno',asus:'Gamer (ROG / RedMagic)',other:'Outra marca'};
-const BRAND_ADJ={samsung:0,motorola:2,xiaomi:0,iphone:-3,realme:1,vivo:1,infinix:3,asus:-5,other:2};
-const BRAND_RX=[['samsung',/samsung|galaxy/],['motorola',/motorola|moto|edge/],['xiaomi',/xiaomi|redmi|poco/],['iphone',/iphone|apple|ipad/],['realme',/realme|oppo|oneplus/],['vivo',/vivo|iqoo/],['infinix',/infinix|tecno|itel/],['asus',/asus|rog|legion|redmagic|gamer/]];
+const BR={samsung:'Samsung',motorola:'Motorola',xiaomi:'Xiaomi / Redmi / POCO',iphone:'iPhone',realme:'Realme / Oppo / OnePlus',google:'Google Pixel',huawei:'Huawei / Honor',vivo:'Vivo',infinix:'Infinix / Tecno',asus:'Gamer (ROG / RedMagic)',other:'Outra marca'};
+const BRAND_ADJ={samsung:0,motorola:2,xiaomi:0,iphone:-3,realme:1,google:-1,huawei:1,vivo:1,infinix:3,asus:-5,other:2};
+const BRAND_RX=[['samsung',/samsung|galaxy/],['motorola',/motorola|moto|edge/],['xiaomi',/xiaomi|redmi|poco/],['iphone',/iphone|apple|ipad/],['realme',/realme|oppo|oneplus/],['google',/pixel|google/],['huawei',/huawei|honor/],['vivo',/vivo|iqoo/],['infinix',/infinix|tecno|itel/],['asus',/asus|rog|legion|redmagic|gamer/]];
 
 // banco de modelos: [chaves sem espaço, nome, marca, categoria, polegadas, Hz]
 const DB=[];const M=(k,n,b,t,i,h)=>DB.push({keys:k,name:n,brand:b,tier:t,inches:i,hz:h});
@@ -117,6 +117,106 @@ function findModel(ns){for(const m of DB)for(const k of m.keys)if(ns.includes(k)
 function brandOf(n){for(const[b,rx]of BRAND_RX)if(rx.test(n))return b;return null}
 const scr=i=>i>=7.5?'t':i>=6.7?'l':i>=6.4?'m':'s';
 
+
+// ---------- estimativa por família (para qualquer modelo fora do banco) ----------
+const cap=t=>t.replace(/\b\w/g,c=>c.toUpperCase());
+const mk=(name,brand,tier,inches,hz)=>({name,brand,tier,inches,hz});
+function guess(n){
+  let m;n=n.trim();
+  const sam=/samsung|galaxy/.test(n);
+  // iPhone
+  if(m=n.match(/iphone\s*(se|x[rs]?|\d{1,2})\s*(pro\s*max|promax|pro|plus|mini|max)?/)){
+    const k=m[1],v=(m[2]||'').replace(/\s/g,''),num=/^\d/.test(k)?+k:0,pro=/pro/.test(v);
+    const vn=v==='promax'?'Pro Max':v?cap(v):'';
+    let inch=6.1;
+    if(k==='se')inch=4.7;else if(k==='x')inch=5.8;else if(k==='xs')inch=v==='max'?6.5:5.8;else if(k==='xr')inch=6.1;
+    else if(num&&num<=8)inch=v==='plus'?5.5:4.7;
+    else if(num===11)inch=v==='promax'?6.5:6.1;
+    else if(num>=12){inch=v==='promax'||v==='plus'?6.7:v==='mini'?5.4:6.1;if(num>=16){if(v==='promax')inch=6.9;else if(pro)inch=6.3}}
+    return mk(('iPhone '+k.toUpperCase()+' '+vn).trim(),'iphone',num>=13||pro?'high':num>=11?'mid':'low',inch,num>=13&&pro?120:60);
+  }
+  // Samsung
+  if(m=n.match(/z\s?(flip|fold)\s?(\d{1,2})?/)&&sam){const f=n.match(/z\s?(flip|fold)\s?(\d{1,2})?/);return mk('Galaxy Z '+cap(f[1])+(f[2]?' '+f[2]:''),'samsung','high',f[1]==='fold'?7.6:6.7,120)}
+  if(sam&&(m=n.match(/note\s?(\d{1,2})/)))return mk('Galaxy Note '+m[1],'samsung','high',6.7,60);
+  if((sam&&(m=n.match(/(?:^|\s|galaxy)([amsf])\s?(\d{2})\s?(fe|ultra|plus|\+|s|e)?(?:\s|$)/)))||(m=n.match(/^([amsf])\s?(\d{2})\s?(fe|ultra|plus|\+|s|e)?$/))){
+    const L=m[1],num=+m[2],suf=(m[3]||'').replace('+','plus'),nm='Galaxy '+L.toUpperCase()+m[2]+(suf?' '+suf.toUpperCase():'');
+    if(L==='s'){const up=suf==='ultra'?(num>=25?6.9:6.8):suf==='plus'?6.7:suf==='fe'?6.4:num>=24?6.2:6.1;return mk(nm,'samsung','high',up,num>=20?120:60)}
+    if(L==='a'){
+      if(num<10)return mk(nm,'samsung','low',6.5,60);
+      if(num<20)return mk(nm,'samsung','low',6.6,90);
+      if(num<30)return mk(nm,'samsung','mid',6.5,90);
+      if(num<60)return mk(nm,'samsung','mid',6.5,120);
+      return mk(nm,'samsung','mid',6.7,120);
+    }
+    return mk(nm,'samsung',num<20?'low':'mid',6.6,num<20?90:120);
+  }
+  // Motorola
+  if(/moto|motorola/.test(n)||/^g\s?\d{1,3}$/.test(n)){
+    if(m=n.match(/razr/))return mk('Moto Razr','motorola','high',6.9,144);
+    if(m=n.match(/edge\s*(\d{2})?(?:\s*(plus|pro|fusion|neo|ultra))?/))return mk('Moto Edge'+(m[1]?' '+m[1]:'')+(m[2]?' '+cap(m[2]):''),'motorola','high',6.6,120);
+    if(m=n.match(/\be\s?(\d{1,2})/))return mk('Moto E'+m[1],'motorola','low',6.5,60);
+    if(m=n.match(/\bg\s?(\d{1,3})/)){const num=+m[1];
+      if(num<10)return mk('Moto G'+num,'motorola','low',6.2,60);
+      if(num>=100)return mk('Moto G'+num,'motorola','mid',6.7,90);
+      if(num>=34)return mk('Moto G'+num,'motorola','mid',6.5,120);
+      return mk('Moto G'+num,'motorola','low',6.5,num>=20?90:60);
+    }
+  }
+  // Xiaomi / Redmi / POCO
+  if(m=n.match(/poco\s*([xfmc])\s?(\d{1,2})\s*(pro|gt)?/)){
+    const L=m[1],t=L==='f'||(L==='x'&&m[3])?'high':L==='x'?'mid':'low';
+    return mk('POCO '+L.toUpperCase()+m[2]+(m[3]?' '+cap(m[3]):''),'xiaomi',t,t==='low'?6.7:6.67,t==='low'?90:120);
+  }
+  if(m=n.match(/redmi\s*note\s*(\d{1,2})\s*(pro\s*plus|pro\s*\+|pro|plus|\+|s)?/)){
+    const num=+m[1],v=(m[2]||'').replace(/\s/g,'').replace('+','plus');
+    return mk('Redmi Note '+num+(v?' '+cap(v.replace('proplus','pro plus')):''),'xiaomi',num>=11&&/plus/.test(v)?'high':num>=11||v?'mid':'low',num>=11?6.67:6.5,num>=11?120:60);
+  }
+  if(m=n.match(/redmi\s*(a?\d{1,2}c?)\b/))return mk('Redmi '+m[1].toUpperCase(),'xiaomi','low',6.7,/^(a|\d+c)/.test(m[1])?60:90);
+  if(m=n.match(/(?:xiaomi|^mi)\s*(\d{1,2})\s*(t)?\s*(pro|ultra|lite)?/))return mk('Xiaomi '+m[1]+(m[2]?'T':'')+(m[3]?' '+cap(m[3]):''),'xiaomi',m[3]==='lite'?'mid':'high',m[3]==='ultra'?6.7:6.4,120);
+  // Realme / Oppo / OnePlus
+  if(m=n.match(/realme\s*(c|gt|narzo|p|note)?\s*(\d{1,3})/)){
+    const k=m[1]||'',num=+m[2];
+    const t=k==='gt'?'high':(k==='c'||k==='note'||num<10)?'low':'mid';
+    return mk('Realme '+k.toUpperCase()+m[2],'realme',t,k==='gt'?6.7:k==='c'||k==='note'?6.7:6.6,t==='low'?90:120);
+  }
+  if(m=n.match(/oppo\s*(a|reno|find\s*x)?\s*(\d{1,3})/)){
+    const k=(m[1]||'').replace(/\s/g,'');
+    return mk('Oppo '+(k?cap(k)+' ':'')+m[2],'realme',k==='findx'?'high':k==='reno'||+m[2]>=70?'mid':'low',k==='findx'?6.8:k==='reno'?6.7:6.5,k==='a'&&+m[2]<70?90:120);
+  }
+  if(m=n.match(/oneplus\s*(nord)?\s*(ce)?\s*(\d{1,2})?/))return mk('OnePlus '+[m[1]&&'Nord',m[2]&&'CE',m[3]].filter(Boolean).join(' '),'realme',m[1]?'mid':'high',6.7,120);
+  // Vivo / iQOO
+  if(/vivo|iqoo/.test(n)&&(m=n.match(/(vivo|iqoo)\s*([yvxt])?\s?(\d{1,3})?/))){
+    const iq=m[1]==='iqoo',k=m[2]||'',num=+m[3]||0;
+    const t=iq||k==='x'?'high':k==='v'?'mid':num>=50?'mid':'low';
+    return mk((iq?'iQOO ':'Vivo ')+k.toUpperCase()+(m[3]||''),'vivo',t,t==='high'?6.8:t==='mid'?6.7:6.6,t==='low'?90:120);
+  }
+  // Infinix / Tecno / Itel
+  if(m=n.match(/infinix\s*(hot|smart|note|zero|gt)\s*(\d{1,2})?/))return mk('Infinix '+cap(m[1])+(m[2]?' '+m[2]:''),'infinix',m[1]==='hot'||m[1]==='smart'?'low':'mid',6.7,m[1]==='smart'?60:m[1]==='hot'?90:120);
+  if(m=n.match(/tecno\s*(spark|camon|pova|phantom|pop)\s*(\d{1,2})?/))return mk('Tecno '+cap(m[1])+(m[2]?' '+m[2]:''),'infinix',m[1]==='phantom'?'high':m[1]==='spark'||m[1]==='pop'?'low':'mid',6.7,m[1]==='spark'||m[1]==='pop'?90:120);
+  if(m=n.match(/itel\s*(\w+)?/))return mk('Itel '+(m[1]||''),'infinix','low',6.6,60);
+  // Google Pixel
+  if(m=n.match(/pixel\s*(\d{1,2})\s*(a|pro\s*xl|pro|xl)?/)){
+    const num=+m[1],v=(m[2]||'').replace(/\s/g,'');
+    const pro=/pro/.test(v);
+    return mk('Pixel '+num+(v==='a'?'a':v?' '+(v==='proxl'?'Pro XL':cap(v)):''),'google',v==='a'?'mid':'high',v==='a'?6.1:pro||v==='xl'?(v==='pro'?6.3:6.7):6.2,num>=8&&v!=='a'||pro&&num>=6?120:num>=6||v==='a'&&num>=7?90:60);
+  }
+  // Huawei / Honor
+  if(m=n.match(/honor\s*(x|magic|play)?\s*(\d{1,2})/))return mk('Honor '+cap(m[1]||'')+' '+m[2],'huawei',m[1]==='magic'?'high':'mid',6.7,m[1]==='magic'||m[1]==='x'?120:90);
+  if(m=n.match(/huawei\s*(p|mate|nova|y)\s?(\d{1,2})/))return mk('Huawei '+m[1].toUpperCase()+m[2],'huawei',m[1]==='y'?'low':m[1]==='nova'?'mid':'high',m[1]==='y'?6.5:6.7,m[1]==='y'?60:m[1]==='nova'?90:120);
+  // Gamer
+  if(m=n.match(/rog\s*phone\s*(\d{1,2})/))return mk('ROG Phone '+m[1],'asus','high',6.78,165);
+  if(m=n.match(/red\s*magic\s*(\d{1,2})/))return mk('RedMagic '+m[1],'asus','high',6.8,120);
+  if(/legion/.test(n))return mk('Lenovo Legion','asus','high',6.9,144);
+  // Outras marcas
+  if(m=n.match(/xperia\s*(\w+)/))return mk('Sony Xperia '+m[1].toUpperCase(),'other','high',6.5,120);
+  if(m=n.match(/zenfone\s*(\d{1,2})/))return mk('Asus Zenfone '+m[1],'other','high',5.9,120);
+  if(m=n.match(/nothing\s*phone\s*\(?(\d)?/))return mk('Nothing Phone'+(m[1]?' '+m[1]:''),'other','mid',6.55,120);
+  if(m=n.match(/nokia\s*(\w+)?/))return mk('Nokia '+(m[1]||'').toUpperCase(),'other','low',6.5,60);
+  if(m=n.match(/\blg\s*(\w+)?/)&&/\blg\b/.test(n))return mk('LG '+(n.match(/\blg\s*(\w+)/)||[,''])[1].toUpperCase(),'other','mid',6.1,60);
+  if(m=n.match(/(positivo|multilaser|quantum|blu|cubot|ulefone|doogee|oukitel|alcatel|tcl|zte|lenovo)\s*(\w+)?/))return mk(cap(m[1])+' '+(m[2]||'').toUpperCase(),'other','low',6.5,60);
+  return null;
+}
+
 // ---------- motor de sensi ----------
 function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -165,7 +265,9 @@ const bot=(c,t,chips)=>c.msgs.push({r:'bot',t,chips});
 function extract(c,n,ns){
   const p=c.p,step=c.step;
   const m=findModel(ns);
-  if(m){Object.assign(p,{brand:m.brand,tier:m.tier,screen:scr(m.inches),hz:String(m.hz>=120?120:m.hz),model:m.name});c.title=m.name;c.known=true;return}
+  if(m){Object.assign(p,{brand:m.brand,tier:m.tier,screen:scr(m.inches),hz:String(m.hz>=120?120:m.hz),model:m.name,inches:m.inches});c.title=m.name;c.known=true;c.est=false;return}
+  const g=guess(n);
+  if(g){Object.assign(p,{brand:g.brand,tier:g.tier,screen:scr(g.inches),hz:String(g.hz>=120?120:g.hz),model:g.name,inches:g.inches});c.title=g.name;c.known=true;c.est=true;return}
   const b=brandOf(n);
   if(b&&b!==p.brand){p.brand=b;delete p.model;if(c.title==='Novo chat')c.title=BR[b]}
   if(step==='brand'&&!p.brand&&/outra|outro|other|nao sei/.test(n)){p.brand='other';c.title='Outra marca'}
@@ -185,19 +287,26 @@ function extract(c,n,ns){
   if(f)p.fingers=f[1];
 }
 function ack(c){
-  const p=c.p;
-  if(c.known&&c.step==='device')return `Achei o ${p.model} ✅ (tela ${({s:'pequena',m:'média',l:'grande',t:'de tablet'})[p.screen]}, ${p.hz} Hz).`;
-  if(c.step==='device'&&p.brand)return `Não tenho esse modelo exato na lista, então vou montar pela marca ${BR[p.brand]}.`;
-  return null;
+  const p=c.p,out=[];
+  const tn={low:'básico',mid:'intermediário',high:'top de linha'}[p.tier];
+  if(c.known&&c.step==='device'){
+    out.push(c.est?`Esse modelo não está cadastrado exato, então estimei pela família do ${p.model}: tela de ~${p.inches}", ${p.hz} Hz, aparelho ${tn}.`
+                  :`Achei o ${p.model} ✅ (tela de ${p.inches}", ${p.hz} Hz, aparelho ${tn}).`);
+  }else if(p.brand&&(c.step==='device'||c.step==='brand'))out.push(`Não tenho esse modelo exato, então montei pela marca ${BR[p.brand]}.`);
+  if(c.assumed&&c.assumed.length){
+    const L={tier:'aparelho '+tn,screen:{s:'tela pequena',m:'tela média',l:'tela grande',t:'tablet'}[p.screen],hz:p.hz+' Hz',style:'estilo equilibrado',fingers:'3 dedos'};
+    out.push('Usei como padrão: '+c.assumed.map(k=>L[k]).join(', ')+'.');
+  }
+  return out.join('\n')||null;
 }
 function next(c,pre){
   const miss=ORDER.find(k=>!c.p[k]);
   if(!miss){
     c.step='done';
     const res=compute(c.p,c.variation);
-    bot(c,(pre?pre+'\n':'')+'Sensi pronta! Cola isso no jogo e testa no treino 👇');
+    bot(c,(pre?pre+'\n':'')+'Sensi gerada pra você 👇');
     c.msgs.push({r:'bot',res});
-    bot(c,'Quer ajustar algo? Diga "4 dedos", "rush"… ou peça outra variação. Para outro celular, é só digitar o modelo: abro um novo chat.',['🎲 Outra variação']);
+    bot(c,'Quer ajustar? Escolha abaixo ou escreva ("120hz", "tela 6.7", "básico"…). Para outro celular, digite o modelo: abro um novo chat.',['⚡ Rush','🎯 Preciso','2 dedos','4 dedos','🎲 Outra variação']);
     return;
   }
   c.step=miss;
@@ -206,8 +315,8 @@ function next(c,pre){
 function handle(c,text){
   const n=norm(text),ns=nospace(n);
   if(c.step==='done'){
-    const m=findModel(ns),b=brandOf(n);
-    if((m&&m.name!==c.p.model)||(!m&&b&&b!==c.p.brand)){const nc=newChat();handle(nc,text);return}
+    const m=findModel(ns),g=m?null:guess(n),b=brandOf(n);
+    if((m&&m.name!==c.p.model)||(g&&g.name!==c.p.model)||(!m&&!g&&b&&b!==c.p.brand)){const nc=newChat();handle(nc,text);return}
   }
   c.msgs.push({r:'me',t:text});
   const before=JSON.stringify(c.p);
@@ -222,6 +331,11 @@ function handle(c,text){
     c.step='brand';bot(c,'Não reconheci esse celular 🤔 Qual é a marca dele?',QUESTIONS.brand[1]);return;
   }
   if(JSON.stringify(c.p)===before&&c.step!=='device'){bot(c,'Não entendi essa 😅 Escolha uma das opções ou digite de outro jeito.',QUESTIONS[c.step][1]);return}
+  if(c.p.brand&&(c.step==='device'||c.step==='brand')){
+    const D={tier:'mid',screen:'m',hz:'90',style:'bal',fingers:'3'},asm=[];
+    for(const k in D)if(!c.p[k]){c.p[k]=D[k];asm.push(k)}
+    c.assumed=asm;
+  }
   next(c,ack(c));
 }
 
