@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070b">
+<meta name="description" content="VT SENSI: gerador de sensibilidade, DPI e botão de tiro para Free Fire.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VT SENSI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>VT SENSI — Sensibilidade Free Fire</title>
+<style>
+:root{--bg:#05070b;--panel:#0d121b;--panel2:#131a27;--line:#1f2a3d;--blue:#1e7bff;--blue2:#5aa2ff;--text:#fff;--muted:#8a97ad}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+.app{max-width:620px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:radial-gradient(500px 120px at 20% -40px,#0c2a5c88,transparent),#070b12}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#1e7bff,#0a3f99);display:grid;place-items:center;font-weight:900;font-size:18px;letter-spacing:-1px;box-shadow:0 0 18px #1e7bff55}
+h1{margin:0;font-size:20px;letter-spacing:1px;font-weight:900}h1 span{color:var(--blue2)}
+header small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.tabs{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:7px 14px;font-size:13px}
+.tab.on{background:var(--blue);border-color:var(--blue2);color:#fff;font-weight:700}
+.tab.new{border-style:dashed;color:var(--blue2)}
+#msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+.m.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.m.me{align-self:flex-end;background:var(--blue);border-bottom-right-radius:5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:96%}
+.chip{background:transparent;border:1px solid var(--blue2);color:var(--blue2);border-radius:99px;padding:8px 14px;font-size:14px}
+.chip:active{background:var(--blue);color:#fff}
+.res{align-self:stretch;max-width:100%;background:var(--panel);border:1px solid var(--blue);border-radius:18px;padding:16px;box-shadow:0 0 24px #1e7bff22}
+.res .title{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.res .title small{color:var(--muted);font-weight:400}
+.s{margin:11px 0}
+.s .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.s .top b{color:var(--blue2);font-size:17px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#070b12;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1e7bff,#7fb7ff);border-radius:99px}
+.fire{display:flex;gap:14px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#0a1a38,#070d1a)}
+.fire .btn{flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fb7ff,#1e7bff 60%,#0a3f99);box-shadow:0 0 18px #1e7bff88;display:grid;place-items:center;font-size:10px;font-weight:800}
+.fire b{font-size:20px;color:var(--blue2)}.fire div div{color:var(--muted);font-size:13px;margin-top:2px}
+.rbtns{display:flex;gap:8px;margin-top:12px}
+.rbtns button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px;font-size:14px}
+.note{color:var(--muted);font-size:12px;line-height:1.4;margin-top:10px}
+form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#070b12}
+input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:99px;color:var(--text);padding:12px 16px;font-size:16px;outline:none}
+input:focus{border-color:var(--blue2)}
+form button{width:48px;height:48px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:20px}
+.typing{display:flex;gap:5px;padding:14px 16px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--blue2);animation:dot 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+.gen{align-self:stretch;background:linear-gradient(145deg,#0a1a38,#070d1a);border:1px solid var(--blue);border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 0 28px #1e7bff33}
+.gen .ring{width:64px;height:64px;border-radius:50%;border:3px solid #1e7bff33;border-top-color:var(--blue2);animation:spin .9s linear infinite;display:grid;place-items:center}
+.gen .ring b{font-size:24px;animation:spin .9s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen .lbl{font-weight:700;font-size:15px}
+.gen .ind{width:100%;height:6px;border-radius:99px;background:#070b12;overflow:hidden}
+.gen .ind i{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#1e7bff,#7fb7ff);animation:slide 1.1s infinite ease-in-out}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.res.anim{animation:pop .5s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.res.anim .bar i{transform-origin:left;animation:grow 1s ease-out both}
+.res.anim .s:nth-child(3) .bar i{animation-delay:.1s}.res.anim .s:nth-child(4) .bar i{animation-delay:.2s}.res.anim .s:nth-child(5) .bar i{animation-delay:.3s}.res.anim .s:nth-child(6) .bar i{animation-delay:.4s}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.res.anim .fire .btn{animation:beat .9s .5s ease-out both}
+@keyframes beat{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);opacity:0;pointer-events:none;background:var(--blue);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;transition:opacity .25s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div class="logo">VT</div><div><h1>VT <span>SENSI</span></h1><small>Um chat para cada celular</small></div></header>
+  <div class="tabs" id="tabs"></div>
+  <div id="msgs"></div>
+  <form id="f" autocomplete="off"><input id="inp" placeholder="Modelo do celular ou uma pergunta…" enterkeyhint="send"><button aria-label="Enviar">➤</button></form>
+</div>
+<div class="toast" id="toast">Copiado!</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const BR={samsung:'Samsung',motorola:'Motorola',xiaomi:'Xiaomi / Redmi / POCO',iphone:'iPhone',realme:'Realme / Oppo / OnePlus',google:'Google Pixel',huawei:'Huawei / Honor',vivo:'Vivo',infinix:'Infinix / Tecno',asus:'Gamer (ROG / RedMagic)',other:'Outra marca'};
+const BRAND_ADJ={samsung:0,motorola:2,xiaomi:0,iphone:-3,realme:1,google:-1,huawei:1,vivo:1,infinix:3,asus:-5,other:2};
+const BRAND_RX=[['samsung',/samsung|galaxy/],['motorola',/motorola|moto|edge/],['xiaomi',/xiaomi|redmi|poco/],['iphone',/iphone|apple|ipad/],['realme',/realme|oppo|oneplus/],['google',/pixel|google/],['huawei',/huawei|honor/],['vivo',/vivo|iqoo/],['infinix',/infinix|tecno|itel/],['asus',/asus|rog|legion|redmagic|gamer/]];
+
+// banco de modelos: [chaves sem espaço, nome, marca, categoria, polegadas, Hz]
+const DB=[];const M=(k,n,b,t,i,h)=>DB.push({keys:k,name:n,brand:b,tier:t,inches:i,hz:h});
+// Samsung
+M(['galaxya04','a04'],'Galaxy A04','samsung','low',6.5,60);M(['galaxya05','a05'],'Galaxy A05','samsung','low',6.7,60);
+M(['galaxya14','a14'],'Galaxy A14','samsung','low',6.6,90);M(['galaxya15','a15'],'Galaxy A15','samsung','mid',6.5,90);
+M(['galaxya25','a25'],'Galaxy A25','samsung','mid',6.5,120);M(['galaxya34','a34'],'Galaxy A34','samsung','mid',6.6,120);
+M(['galaxya35','a35'],'Galaxy A35','samsung','mid',6.6,120);M(['galaxya54','a54'],'Galaxy A54','samsung','mid',6.4,120);
+M(['galaxya55','a55'],'Galaxy A55','samsung','mid',6.6,120);M(['galaxym14','m14'],'Galaxy M14','samsung','low',6.6,90);
+M(['galaxym34','m34'],'Galaxy M34','samsung','mid',6.5,120);M(['galaxys21fe','s21fe'],'Galaxy S21 FE','samsung','high',6.4,120);
+M(['galaxys22','s22'],'Galaxy S22','samsung','high',6.1,120);M(['galaxys23','s23'],'Galaxy S23','samsung','high',6.1,120);
+M(['galaxys24ultra','s24ultra'],'Galaxy S24 Ultra','samsung','high',6.8,120);M(['galaxys24','s24'],'Galaxy S24','samsung','high',6.2,120);
+M(['galaxys25ultra','s25ultra'],'Galaxy S25 Ultra','samsung','high',6.9,120);M(['galaxys25','s25'],'Galaxy S25','samsung','high',6.2,120);
+// Motorola
+M(['motoe13','e13'],'Moto E13','motorola','low',6.5,60);M(['motog04','g04'],'Moto G04','motorola','low',6.6,90);
+M(['motog14','g14'],'Moto G14','motorola','low',6.5,60);M(['motog24','g24'],'Moto G24','motorola','low',6.6,90);
+M(['motog32','g32'],'Moto G32','motorola','low',6.5,90);M(['motog34','g34'],'Moto G34','motorola','mid',6.5,120);
+M(['motog54','g54'],'Moto G54','motorola','mid',6.5,120);M(['motog84','g84'],'Moto G84','motorola','mid',6.5,120);
+M(['motoedge40','edge40'],'Moto Edge 40','motorola','high',6.55,144);M(['motoedge50','edge50'],'Moto Edge 50','motorola','high',6.7,120);
+// Xiaomi
+M(['redmi12c','12c'],'Redmi 12C','xiaomi','low',6.7,60);M(['redmi13c','13c'],'Redmi 13C','xiaomi','low',6.74,90);
+M(['redmi12','redmi12'],'Redmi 12','xiaomi','low',6.79,90);M(['redminote12','note12'],'Redmi Note 12','xiaomi','mid',6.67,120);
+M(['redminote13pro','note13pro'],'Redmi Note 13 Pro','xiaomi','mid',6.67,120);M(['redminote13','note13'],'Redmi Note 13','xiaomi','mid',6.67,120);
+M(['redminote14','note14'],'Redmi Note 14','xiaomi','mid',6.67,120);M(['pococ65','c65'],'POCO C65','xiaomi','low',6.74,90);
+M(['pocox5','x5pro'],'POCO X5','xiaomi','mid',6.67,120);M(['pocox6pro','x6pro'],'POCO X6 Pro','xiaomi','high',6.67,120);
+M(['pocox6','x6'],'POCO X6','xiaomi','mid',6.67,120);M(['pocof5','f5'],'POCO F5','xiaomi','high',6.67,120);
+// iPhone
+M(['iphonese'],'iPhone SE','iphone','low',4.7,60);M(['iphonexr'],'iPhone XR','iphone','low',6.1,60);
+M(['iphone11promax'],'iPhone 11 Pro Max','iphone','mid',6.5,60);M(['iphone11'],'iPhone 11','iphone','mid',6.1,60);
+M(['iphone12promax'],'iPhone 12 Pro Max','iphone','high',6.7,60);M(['iphone12'],'iPhone 12','iphone','mid',6.1,60);
+M(['iphone13promax'],'iPhone 13 Pro Max','iphone','high',6.7,120);M(['iphone13'],'iPhone 13','iphone','high',6.1,60);
+M(['iphone14promax'],'iPhone 14 Pro Max','iphone','high',6.7,120);M(['iphone14'],'iPhone 14','iphone','high',6.1,60);
+M(['iphone15promax'],'iPhone 15 Pro Max','iphone','high',6.7,120);M(['iphone15'],'iPhone 15','iphone','high',6.1,60);
+M(['iphone16promax'],'iPhone 16 Pro Max','iphone','high',6.9,120);M(['iphone16'],'iPhone 16','iphone','high',6.1,60);
+// Realme / Oppo
+M(['realmec55','c55'],'Realme C55','realme','low',6.72,90);M(['realmec67','c67'],'Realme C67','realme','mid',6.72,90);
+M(['realme11','realme11pro'],'Realme 11','realme','mid',6.43,90);M(['realme12'],'Realme 12','realme','mid',6.67,120);
+// Vivo
+M(['vivoy27','y27'],'Vivo Y27','vivo','low',6.64,90);M(['vivoy36','y36'],'Vivo Y36','vivo','mid',6.64,90);M(['vivov29','v29'],'Vivo V29','vivo','high',6.78,120);
+// Infinix / Tecno
+M(['infinixhot30','hot30'],'Infinix Hot 30','infinix','low',6.78,90);M(['infinixhot40','hot40'],'Infinix Hot 40','infinix','low',6.78,120);
+M(['infinixnote30','note30'],'Infinix Note 30','infinix','mid',6.78,120);M(['tecnospark10','spark10'],'Tecno Spark 10','infinix','low',6.6,90);
+// Gamer
+M(['rogphone8','rog8'],'ROG Phone 8','asus','high',6.78,165);M(['rogphone7','rog7'],'ROG Phone 7','asus','high',6.78,165);
+M(['rogphone6','rog6'],'ROG Phone 6','asus','high',6.78,165);M(['redmagic9','redmagic8'],'RedMagic','asus','high',6.8,120);
+DB.sort((a,b)=>Math.max(...b.keys.map(k=>k.length))-Math.max(...a.keys.map(k=>k.length)));
+
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const nospace=s=>s.replace(/[^a-z0-9]/g,'');
+function findModel(ns){for(const m of DB)for(const k of m.keys)if(ns.includes(k))return m;return null}
+function brandOf(n){for(const[b,rx]of BRAND_RX)if(rx.test(n))return b;return null}
+const scr=i=>i>=7.5?'t':i>=6.7?'l':i>=6.4?'m':'s';
+
+
+// ---------- estimativa por família (para qualquer modelo fora do banco) ----------
+const cap=t=>t.replace(/\b\w/g,c=>c.toUpperCase());
+const mk=(name,brand,tier,inches,hz)=>({name,brand,tier,inches,hz});
+function guess(n){
+  let m;n=n.trim();
+  const sam=/samsung|galaxy/.test(n);
+  // iPhone
+  if(m=n.match(/iphone\s*(se|x[rs]?|\d{1,2})\s*(pro\s*max|promax|pro|plus|mini|max)?/)){
+    const k=m[1],v=(m[2]||'').replace(/\s/g,''),num=/^\d/.test(k)?+k:0,pro=/pro/.test(v);
+    const vn=v==='promax'?'Pro Max':v?cap(v):'';
+    let inch=6.1;
+    if(k==='se')inch=4.7;else if(k==='x')inch=5.8;else if(k==='xs')inch=v==='max'?6.5:5.8;else if(k==='xr')inch=6.1;
+    else if(num&&num<=8)inch=v==='plus'?5.5:4.7;
+    else if(num===11)inch=v==='promax'?6.5:6.1;
+    else if(num>=12){inch=v==='promax'||v==='plus'?6.7:v==='mini'?5.4:6.1;if(num>=16){if(v==='promax')inch=6.9;else if(pro)inch=6.3}}
+    return mk(('iPhone '+k.toUpperCase()+' '+vn).trim(),'iphone',num>=13||pro?'high':num>=11?'mid':'low',inch,num>=13&&pro?120:60);
+  }
+  // Samsung
+  if(m=n.match(/z\s?(flip|fold)\s?(\d{1,2})?/)&&sam){const f=n.match(/z\s?(flip|fold)\s?(\d{1,2})?/);return mk('Galaxy Z '+cap(f[1])+(f[2]?' '+f[2]:''),'samsung','high',f[1]==='fold'?7.6:6.7,120)}
+  if(sam&&(m=n.match(/note\s?(\d{1,2})/)))return mk('Galaxy Note '+m[1],'samsung','high',6.7,60);
+  if((sam&&(m=n.match(/(?:^|\s|galaxy)([amsf])\s?(\d{2})\s?(fe|ultra|plus|\+|s|e)?(?:\s|$)/)))||(m=n.match(/^([amsf])\s?(\d{2})\s?(fe|ultra|plus|\+|s|e)?$/))){
+    const L=m[1],num=+m[2],suf=(m[3]||'').replace('+','plus'),nm='Galaxy '+L.toUpperCase()+m[2]+(suf?' '+suf.toUpperCase():'');
+    if(L==='s'){const up=suf==='ultra'?(num>=25?6.9:6.8):suf==='plus'?6.7:suf==='fe'?6.4:num>=24?6.2:6.1;return mk(nm,'samsung','high',up,num>=20?120:60)}
+    if(L==='a'){
+      if(num<10)return mk(nm,'samsung','low',6.5,60);
+      if(num<20)return mk(nm,'samsung','low',6.6,90);
+      if(num<30)return mk(nm,'samsung','mid',6.5,90);
+      if(num<60)return mk(nm,'samsung','mid',6.5,120);
+      return mk(nm,'samsung','mid',6.7,120);
+    }
+    return mk(nm,'samsung',num<20?'low':'mid',6.6,num<20?90:120);
+  }
+  // Motorola
+  if(/moto|motorola/.test(n)||/^g\s?\d{1,3}$/.test(n)){
+    if(m=n.match(/razr/))return mk('Moto Razr','motorola','high',6.9,144);
+    if(m=n.match(/edge\s*(\d{2})?(?:\s*(plus|pro|fusion|neo|ultra))?/))return mk('Moto Edge'+(m[1]?' '+m[1]:'')+(m[2]?' '+cap(m[2]):''),'motorola','high',6.6,120);
+    if(m=n.match(/\be\s?(\d{1,2})/))return mk('Moto E'+m[1],'motorola','low',6.5,60);
+    if(m=n.match(/\bg\s?(\d{1,3})/)){const num=+m[1];
+      if(num<10)return mk('Moto G'+num,'motorola','low',6.2,60);
+      if(num>=100)return mk('Moto G'+num,'motorola','mid',6.7,90);
+      if(num>=34)return mk('Moto G'+num,'motorola','mid',6.5,120);
+      return mk('Moto G'+num,'motorola','low',6.5,num>=20?90:60);
+    }
+  }
+  // Xiaomi / Redmi / POCO
+  if(m=n.match(/poco\s*([xfmc])\s?(\d{1,2})\s*(pro|gt)?/)){
+    const L=m[1],t=L==='f'||(L==='x'&&m[3])?'high':L==='x'?'mid':'low';
+    return mk('POCO '+L.toUpperCase()+m[2]+(m[3]?' '+cap(m[3]):''),'xiaomi',t,t==='low'?6.7:6.67,t==='low'?90:120);
+  }
+  if(m=n.match(/redmi\s*note\s*(\d{1,2})\s*(pro\s*plus|pro\s*\+|pro|plus|\+|s)?/)){
+    const num=+m[1],v=(m[2]||'').replace(/\s/g,'').replace('+','plus');
+    return mk('Redmi Note '+num+(v?' '+cap(v.replace('proplus','pro plus')):''),'xiaomi',num>=11&&/plus/.test(v)?'high':num>=11||v?'mid':'low',num>=11?6.67:6.5,num>=11?120:60);
+  }
+  if(m=n.match(/redmi\s*(a?\d{1,2}c?)\b/))return mk('Redmi '+m[1].toUpperCase(),'xiaomi','low',6.7,/^(a|\d+c)/.test(m[1])?60:90);
+  if(m=n.match(/(?:xiaomi|^mi)\s*(\d{1,2})\s*(t)?\s*(pro|ultra|lite)?/))return mk('Xiaomi '+m[1]+(m[2]?'T':'')+(m[3]?' '+cap(m[3]):''),'xiaomi',m[3]==='lite'?'mid':'high',m[3]==='ultra'?6.7:6.4,120);
+  // Realme / Oppo / OnePlus
+  if(m=n.match(/realme\s*(c|gt|narzo|p|note)?\s*(\d{1,3})/)){
+    const k=m[1]||'',num=+m[2];
+    const t=k==='gt'?'high':(k==='c'||k==='note'||num<10)?'low':'mid';
+    return mk('Realme '+k.toUpperCase()+m[2],'realme',t,k==='gt'?6.7:k==='c'||k==='note'?6.7:6.6,t==='low'?90:120);
+  }
+  if(m=n.match(/oppo\s*(a|reno|find\s*x)?\s*(\d{1,3})/)){
+    const k=(m[1]||'').replace(/\s/g,'');
+    return mk('Oppo '+(k?cap(k)+' ':'')+m[2],'realme',k==='findx'?'high':k==='reno'||+m[2]>=70?'mid':'low',k==='findx'?6.8:k==='reno'?6.7:6.5,k==='a'&&+m[2]<70?90:120);
+  }
+  if(m=n.match(/oneplus\s*(nord)?\s*(ce)?\s*(\d{1,2})?/))return mk('OnePlus '+[m[1]&&'Nord',m[2]&&'CE',m[3]].filter(Boolean).join(' '),'realme',m[1]?'mid':'high',6.7,120);
+  // Vivo / iQOO
+  if(/vivo|iqoo/.test(n)&&(m=n.match(/(vivo|iqoo)\s*([yvxt])?\s?(\d{1,3})?/))){
+    const iq=m[1]==='iqoo',k=m[2]||'',num=+m[3]||0;
+    const t=iq||k==='x'?'high':k==='v'?'mid':num>=50?'mid':'low';
+    return mk((iq?'iQOO ':'Vivo ')+k.toUpperCase()+(m[3]||''),'vivo',t,t==='high'?6.8:t==='mid'?6.7:6.6,t==='low'?90:120);
+  }
+  // Infinix / Tecno / Itel
+  if(m=n.match(/infinix\s*(hot|smart|note|zero|gt)\s*(\d{1,2})?/))return mk('Infinix '+cap(m[1])+(m[2]?' '+m[2]:''),'infinix',m[1]==='hot'||m[1]==='smart'?'low':'mid',6.7,m[1]==='smart'?60:m[1]==='hot'?90:120);
+  if(m=n.match(/tecno\s*(spark|camon|pova|phantom|pop)\s*(\d{1,2})?/))return mk('Tecno '+cap(m[1])+(m[2]?' '+m[2]:''),'infinix',m[1]==='phantom'?'high':m[1]==='spark'||m[1]==='pop'?'low':'mid',6.7,m[1]==='spark'||m[1]==='pop'?90:120);
+  if(m=n.match(/itel\s*(\w+)?/))return mk('Itel '+(m[1]||''),'infinix','low',6.6,60);
+  // Google Pixel
+  if(m=n.match(/pixel\s*(\d{1,2})\s*(a|pro\s*xl|pro|xl)?/)){
+    const num=+m[1],v=(m[2]||'').replace(/\s/g,'');
+    const pro=/pro/.test(v);
+    return mk('Pixel '+num+(v==='a'?'a':v?' '+(v==='proxl'?'Pro XL':cap(v)):''),'google',v==='a'?'mid':'high',v==='a'?6.1:pro||v==='xl'?(v==='pro'?6.3:6.7):6.2,num>=8&&v!=='a'||pro&&num>=6?120:num>=6||v==='a'&&num>=7?90:60);
+  }
+  // Huawei / Honor
+  if(m=n.match(/honor\s*(x|magic|play)?\s*(\d{1,2})/))return mk('Honor '+cap(m[1]||'')+' '+m[2],'huawei',m[1]==='magic'?'high':'mid',6.7,m[1]==='magic'||m[1]==='x'?120:90);
+  if(m=n.match(/huawei\s*(p|mate|nova|y)\s?(\d{1,2})/))return mk('Huawei '+m[1].toUpperCase()+m[2],'huawei',m[1]==='y'?'low':m[1]==='nova'?'mid':'high',m[1]==='y'?6.5:6.7,m[1]==='y'?60:m[1]==='nova'?90:120);
+  // Gamer
+  if(m=n.match(/rog\s*phone\s*(\d{1,2})/))return mk('ROG Phone '+m[1],'asus','high',6.78,165);
+  if(m=n.match(/red\s*magic\s*(\d{1,2})/))return mk('RedMagic '+m[1],'asus','high',6.8,120);
+  if(/legion/.test(n))return mk('Lenovo Legion','asus','high',6.9,144);
+  // Outras marcas
+  if(m=n.match(/xperia\s*(\w+)/))return mk('Sony Xperia '+m[1].toUpperCase(),'other','high',6.5,120);
+  if(m=n.match(/zenfone\s*(\d{1,2})/))return mk('Asus Zenfone '+m[1],'other','high',5.9,120);
+  if(m=n.match(/nothing\s*phone\s*\(?(\d)?/))return mk('Nothing Phone'+(m[1]?' '+m[1]:''),'other','mid',6.55,120);
+  if(m=n.match(/nokia\s*(\w+)?/))return mk('Nokia '+(m[1]||'').toUpperCase(),'other','low',6.5,60);
+  if(m=n.match(/\blg\s*(\w+)?/)&&/\blg\b/.test(n))return mk('LG '+(n.match(/\blg\s*(\w+)/)||[,''])[1].toUpperCase(),'other','mid',6.1,60);
+  if(m=n.match(/(positivo|multilaser|quantum|blu|cubot|ulefone|doogee|oukitel|alcatel|tcl|zte|lenovo)\s*(\w+)?/))return mk(cap(m[1])+' '+(m[2]||'').toUpperCase(),'other','low',6.5,60);
+  return null;
+}
+
+// ---------- motor de sensi ----------
+function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,Math.round(n)));
+function compute(p,variation){
+  const r=rng(hash([p.brand,p.tier,p.screen,p.hz,p.style,p.fingers,p.level].join('|'))+variation*977);
+  const j=()=>Math.round((r()-.5)*6);
+  let g=165+{rush:8,bal:0,snip:-10}[p.style]+{low:-4,mid:0,high:3}[p.tier]+{s:-5,m:0,l:5,t:8}[p.screen]
+    +{60:3,90:0,120:-3}[p.hz]+{2:3,3:0,4:-2}[p.fingers]+BRAND_ADJ[p.brand]+{lo:-14,md:0,hi:14}[p.level||'md']+j();
+  const rows=[['Geral',clamp(g,60,200)],['Ponto vermelho',clamp(g+6,60,200)],['Mira 2x',clamp(g-6,50,200)],
+    ['Mira 4x',clamp(g-22,40,200)],['Mira AWM',clamp(g-78,20,150)],['Olhadinha',clamp(g-8,50,200)]];
+  let f=55+{2:14,3:0,4:-8}[p.fingers]+{s:-4,m:0,l:3,t:6}[p.screen]+{rush:5,bal:0,snip:-3}[p.style]+Math.round((r()-.5)*4);
+  f=clamp(f,30,85);
+  const lv=p.level||'md';
+  let dpi=null;
+  if(p.brand!=='iphone'){const b0={low:[420,480],mid:[480,540],high:[540,600]}[p.tier],sh={lo:-20,md:0,hi:20}[lv];dpi=[b0[0]+sh,b0[1]+sh]}
+  const tips=[];
+  if(dpi&&dpi[1]>600)tips.push('DPI acima de 600: se a mira tremer ou passar do alvo, baixe a sensi em uns 5 pontos.');
+  tips.push(p.style==='rush'?'Rush: se passar do alvo, baixe a Geral em 2 pontos.':p.style==='snip'?'Preciso: se demora a alcançar o inimigo, suba a Geral em 2 pontos.':'Ajuste primeiro a Geral e depois as miras.');
+  if(p.tier==='low')tips.push('Aparelho básico: gráficos suaves e FPS estável valem mais que sensi alta.');
+  if(p.brand==='iphone')tips.push('iPhone: o toque é muito responsivo, então sensi mais baixa costuma ficar melhor.');
+  if(p.hz==='60')tips.push('Tela 60 Hz: a mira fica menos suave, por isso a sensi sobe um pouco.');
+  tips.push('Teste no Campo de Treinamento: 10 puxadas iguais e veja onde a mira para.');
+  return {rows,f,fMin:clamp(f-5,25,85),fMax:clamp(f+5,30,95),left:p.fingers==='2'?null:clamp(f-8,25,80),tips,
+    dpi,lv,who:(p.model||BR[p.brand])+' · '+({low:'Básico',mid:'Intermediário',high:'Top'}[p.tier])+' · Sensi '+{lo:'baixa',md:'média',hi:'alta'}[lv]};
+}
+function resText(res){return 'VT SENSI — '+res.who+'\n'+res.rows.map(([n,v])=>`${n}: ${v}`).join('\n')+`\nBotão de tiro: ${res.f}% (${res.fMin}–${res.fMax}%)`+(res.left?`\nBotão de tiro esquerdo: ${res.left}%`:'')+(res.dpi?`\nDPI sugerido (Android): ${res.dpi[0]}–${res.dpi[1]}`:'\nDPI: iPhone não tem DPI configurável')}
+
+// ---------- chats ----------
+let S;try{S=JSON.parse(localStorage.getItem('vtsensi'))}catch{}
+if(!S||!S.chats||!S.chats.length)S={chats:[],active:null};
+const save=()=>{try{localStorage.setItem('vtsensi',JSON.stringify(S))}catch{}};
+const cur=()=>S.chats.find(c=>c.id===S.active);
+const QUESTIONS={
+  brand:['Qual a marca do seu celular?',Object.values(BR)],
+  tier:['Seu aparelho é básico, intermediário ou top de linha?',['Básico','Intermediário','Top de linha']],
+  screen:['Qual o tamanho da tela? (escolha ou digite em polegadas, ex.: 6.7)',['Pequena (até 6.3")','Média (6.4–6.6")','Grande (6.7"+)','Tablet']],
+  hz:['Qual a taxa de atualização da tela?',['60 Hz','90 Hz','120 Hz ou mais']],
+  style:['Qual o seu estilo de jogo?',['⚡ Rush','⚖️ Equilibrado','🎯 Preciso']],
+  fingers:['Quantos dedos você usa pra jogar?',['2 dedos','3 dedos','4 dedos']]
+};
+const ORDER=['brand','tier','screen','hz','style','fingers'];
+function newChat(){
+  const c={id:Date.now()+Math.random(),title:'Novo chat',p:{},step:'device',variation:0,msgs:[]};
+  c.msgs.push({r:'bot',t:'Fala! Eu sou o VT SENSI 🎯\nMe diz o modelo do seu celular e eu monto a sua sensi, o DPI e o tamanho do botão de tiro. Pode me perguntar também sobre sensi, DPI e mira.',chips:['Galaxy A54','Redmi Note 13','iPhone 13','Moto G84','Outro celular']});
+  S.chats.push(c);S.active=c.id;save();return c;
+}
+const bot=(c,t,chips)=>c.msgs.push({r:'bot',t,chips});
+
+function extract(c,n,ns){
+  const p=c.p,step=c.step;
+  const m=findModel(ns);let found=false;
+  if(m){found=true;Object.assign(p,{brand:m.brand,tier:m.tier,screen:scr(m.inches),hz:String(m.hz>=120?120:m.hz),model:m.name,inches:m.inches});c.title=m.name;c.known=true;c.est=false}
+  const g=m?null:guess(n);
+  if(g){found=true;Object.assign(p,{brand:g.brand,tier:g.tier,screen:scr(g.inches),hz:String(g.hz>=120?120:g.hz),model:g.name,inches:g.inches});c.title=g.name;c.known=true;c.est=true}
+  const b=found?null:brandOf(n);
+  if(b&&b!==p.brand){p.brand=b;delete p.model;if(c.title==='Novo chat')c.title=BR[b]}
+  if(!found&&step==='brand'&&!p.brand&&/outra|outro|other|nao sei/.test(n)){p.brand='other';c.title='Outra marca'}
+  if(/basico|fraco|entrada/.test(n)||(step==='tier'&&/simples/.test(n)))p.tier='low';
+  else if(/intermediari|^media?$|\bmedio\b/.test(n)&&(step==='tier'||/intermediari/.test(n)))p.tier='mid';
+  else if(/top de linha|topo|flagship|premium|^top$/.test(n))p.tier='high';
+  const hz=n.match(/(\d{2,3})\s*hz/)||(step==='hz'?n.match(/\b(60|90|120|144|165)\b/):null);
+  if(hz)p.hz=+hz[1]>=120?'120':+hz[1]>=90?'90':'60';
+  const inch=n.match(/\b(\d{1,2})[.,](\d{1,2})\b/);
+  if(/tablet|ipad/.test(n))p.screen='t';
+  else if(inch&&+inch[1]>=4&&+inch[1]<=13)p.screen=scr(parseFloat(inch[1]+'.'+inch[2]));
+  else if(step==='screen'){if(/peque/.test(n))p.screen='s';else if(/med/.test(n))p.screen='m';else if(/grand/.test(n))p.screen='l'}
+  if(/sensi\w*\s*(baixa|media|alta)/.test(n)){p.level={baixa:'lo',media:'md',alta:'hi'}[n.match(/sensi\w*\s*(baixa|media|alta)/)[1]]}
+  else if(/\b(baixa|alta)\b/.test(n))p.level=/baixa/.test(n)?'lo':'hi';
+  if(/rush|rusher|rushador/.test(n))p.style='rush';
+  else if(/preciso|sniper|awm/.test(n))p.style='snip';
+  else if(/equilibrad/.test(n))p.style='bal';
+  const f=n.match(/\b([234])\s*dedos?\b/)||(step==='fingers'?n.match(/\b([234])\b/):null);
+  if(f)p.fingers=f[1];
+}
+function ack(c){
+  const p=c.p,out=[];
+  const tn={low:'básico',mid:'intermediário',high:'top de linha'}[p.tier];
+  if(c.known&&c.step==='device'){
+    out.push(c.est?`Esse modelo não está cadastrado exato, então estimei pela família do ${p.model}: tela de ~${p.inches}", ${p.hz} Hz, aparelho ${tn}.`
+                  :`Achei o ${p.model} ✅ (tela de ${p.inches}", ${p.hz} Hz, aparelho ${tn}).`);
+  }else if(p.brand&&(c.step==='device'||c.step==='brand'))out.push(`Não tenho esse modelo exato, então montei pela marca ${BR[p.brand]}.`);
+  if(c.assumed&&c.assumed.length){
+    const L={tier:'aparelho '+tn,screen:{s:'tela pequena',m:'tela média',l:'tela grande',t:'tablet'}[p.screen],hz:p.hz+' Hz',style:'estilo equilibrado',fingers:'3 dedos',level:'sensi média'};
+    out.push('Usei como padrão: '+c.assumed.map(k=>L[k]).join(', ')+'.');
+  }
+  return out.join('\n')||null;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const refresh=c=>{if(c.id===S.active)render()};
+let SAMPLE=null;
+try{if(window.claude&&claude.use)claude.use('sample').then(f=>{SAMPLE=f||null}).catch(()=>{})}catch{}
+
+const isQuestion=n=>/\?|^(como|o que|oque|qual|quais|por que|porque|pq|quando|onde|posso|devo|pode|tem como|explica|me explica|serve|vale|existe|quanto|o app|oi|ola|opa|e ai|eai|fala|bom dia|boa tarde|boa noite|obrigad|valeu|vlw|tmj)\b/.test(n);
+
+const FAQ=[
+ [/hack|cheat|injet|aimbot|wallhack|mod menu|burlar|banir|banido/,'Hack, cheat e injetor eu não ajudo: dão ban e podem roubar sua conta. Mas posso melhorar sua mira de forma legítima com a sensi certa 🎯'],
+ [/^(oi|ola|opa|e ai|eai|fala|bom dia|boa tarde|boa noite)/,'Fala! 👋 Me diz o modelo do seu celular (ex.: Galaxy A54) que eu gero sua sensi, ou me pergunte sobre sensi, DPI e botão de tiro.'],
+ [/obrigad|valeu|vlw|tmj/,'Tamo junto! 💙 Se precisar de outra variação ou de outro celular, é só falar.'],
+ [/dpi/,'DPI é a densidade da tela do Android: mexer nele muda o tamanho de toda a interface, não é cheat. Anote o valor original antes de mudar (Opções do desenvolvedor → Menor largura). No iPhone não existe DPI configurável. Valores muito altos (600+) pedem sensi um pouco menor.'],
+ [/botao|hud|tamanho do tiro|fire/,'O botão de tiro precisa deixar espaço pro dedo atirar e puxar sem encostar em outros botões. Com 2 dedos use maior (60–70%), com 3 dedos médio (50–60%) e com 4 dedos menor (40–50%). Teste no treino e ajuste de 5 em 5.'],
+ [/capa|puxar|subir|headshot|cabecada|mira/,'Pra subir capa: use a sensi do Ponto Vermelho um pouco acima da Geral, treine puxadas iguais no Campo de Treinamento e mude a Geral de 2 em 2 pontos até a mira parar na cabeça.'],
+ [/baixa|media|alta|nivel/,'Sensi baixa dá mais controle e precisão (boa pra mira longa); média é o equilíbrio; alta vira a mira mais rápido (boa pra rush e close). Clique em "Sensi baixa/média/alta" que eu refaço os números.'],
+ [/iphone|ios|apple/,'No iPhone o toque é muito responsivo e não existe DPI configurável. Por isso a sensi costuma ficar um pouco mais baixa e o ajuste fica só dentro do jogo.'],
+ [/emulador|pc|mouse|bluestacks/,'O VT SENSI é pensado pra celular. No emulador/PC use o mouse com DPI fixo e ajuste só a sensi dentro do jogo, em valores mais baixos.'],
+ [/trava|lag|fps|fraco|esquent/,'Em aparelho fraco, gráficos suaves e FPS estável valem mais que sensi alta. Feche apps em segundo plano e evite jogar carregando.'],
+ [/onde|como (coloc|mud|ajust|conf)|menu/,'No jogo: toque na engrenagem (Configurações) → Sensibilidade. Lá ficam Geral, Ponto Vermelho, 2x, 4x, AWM e Olhadinha. O botão de tiro você muda em Configurações → Personalizar HUD.'],
+ [/trein|testar|teste/,'Entre no Campo de Treinamento, escolha uma arma e distância fixas, faça 10 puxadas iguais e veja onde a mira para. Se passar do alvo, baixe 2 pontos; se ficar curto, suba 2.'],
+ [/sensi|sensibilidade|escala/,'Sensi é a velocidade da mira ao arrastar o dedo. No Free Fire a escala vai de 0 a 200. Os números do app são estimativas por regras, não oficiais da Garena: sempre teste no treino.']
+];
+function faq(n){for(const[rx,t]of FAQ)if(rx.test(n))return t;return 'Posso ajudar com sensi, DPI, botão de tiro e dicas de mira do Free Fire. Me diz o modelo do seu celular ou pergunta algo mais específico 🎯'}
+
+function chipsFor(c){return c.step==='done'?['Sensi baixa','Sensi média','Sensi alta','🎲 Outra variação']:c.step==='device'?['Galaxy A54','Redmi Note 13','iPhone 13']:QUESTIONS[c.step][1]}
+
+async function answer(c,text){
+  c.busy=true;
+  const msg={r:'bot',t:'',typing:true};c.msgs.push(msg);refresh(c);
+  let out=null;
+  if(SAMPLE){
+    try{
+      const lastRes=[...c.msgs].reverse().find(m=>m.res);
+      const hist=c.msgs.filter(m=>m.t&&!m.typing&&!m.gen).slice(-8).map(m=>(m.r==='me'?'Usuário: ':'Assistente: ')+m.t).join('\n');
+      const prompt='Você é o assistente do VT SENSI, app de sensibilidade do Free Fire. Responda em português do Brasil, curto (até 120 palavras), amigável e direto. Fale só de Free Fire: sensibilidade, DPI, HUD e botão de tiro, treino, configurações do celular e dicas de mira. Os números do app são estimativas por regras, não oficiais da Garena: não invente valores por modelo e lembre de testar no Campo de Treinamento. Não ajude com hacks, cheats ou injetores: recuse em uma frase e ofereça ajuda com sensi. Se o assunto for outro, volte ao tema com educação.\n\nCelular desta conversa: '+JSON.stringify(c.p)+(lastRes?'\nSensi gerada: '+resText(lastRes.res):'')+'\n\nConversa:\n'+hist+'\n\nResponda apenas à última mensagem do usuário.';
+      const r=await SAMPLE(prompt,{cache:false,modelTier:'quick',onText:({text})=>{if(text&&!/^Thinking/i.test(text)){msg.typing=false;msg.t=text;refresh(c)}}});
+      out=(r&&r.text||'').trim()||null;
+    }catch(e){out=null;if(e&&e.code==='not_granted')SAMPLE=null}
+  }
+  if(!out){await sleep(800);out=faq(norm(text))}
+  msg.typing=false;msg.t=out;
+  if(c.step!=='done'&&c.step!=='device')msg.t+='\n\n'+QUESTIONS[c.step][0];
+  msg.chips=chipsFor(c);c.busy=false;refresh(c);
+}
+
+async function finish(c,pre){
+  c.step='done';c.busy=true;
+  const g={r:'bot',gen:true,label:'Analisando seu aparelho…'};c.msgs.push(g);refresh(c);
+  for(const l of ['Analisando seu aparelho…','Calculando o DPI ideal…','Ajustando cada mira…','Definindo o botão de tiro…','Pronto! 🎯']){g.label=l;refresh(c);await sleep(l.startsWith('Pronto')?400:650)}
+  c.msgs.splice(c.msgs.indexOf(g),1);
+  const res=compute(c.p,c.variation);
+  bot(c,(pre?pre+'\n':'')+'Sensi gerada pra você 👇');
+  const rm={r:'bot',res,fresh:true};c.msgs.push(rm);
+  bot(c,'Quer sensi baixa, média ou alta? Ou ajustar o resto? Escolha abaixo ou escreva ("120hz", "tela 6.7", "básico"…). Pode me perguntar o que quiser sobre sensi e DPI. Para outro celular, digite o modelo: abro um novo chat.',['Sensi baixa','Sensi média','Sensi alta','⚡ Rush','🎯 Preciso','4 dedos','🎲 Outra variação']);
+  c.busy=false;refresh(c);
+  setTimeout(()=>{rm.fresh=false},1500);
+}
+
+async function next(c,pre){
+  const miss=ORDER.find(k=>!c.p[k]);
+  if(!miss)return finish(c,pre);
+  c.step=miss;bot(c,(pre?pre+'\n':'')+QUESTIONS[miss][0],QUESTIONS[miss][1]);
+}
+
+async function handle(c,text){
+  if(c.busy)return;
+  const n=norm(text),ns=nospace(n);
+  const m=findModel(ns),g=m?null:guess(n),dev=m||g;
+  if(c.step==='done'){
+    const b=brandOf(n);
+    if((dev&&dev.name!==c.p.model)||(!dev&&b&&b!==c.p.brand&&!isQuestion(n))){const nc=newChat();await handle(nc,text);return}
+  }
+  c.msgs.push({r:'me',t:text});
+  if(isQuestion(n)&&!dev){await answer(c,text);return}
+  const before=JSON.stringify(c.p),wasDone=c.step==='done';
+  if(wasDone&&/variac|outra|nova sensi|mais uma/.test(n)){c.variation++;await next(c);return}
+  extract(c,n,ns);
+  if(wasDone){
+    if(JSON.stringify(c.p)===before){await answer(c,text);return}
+    c.variation=0;await next(c,'Ajustado!');return;
+  }
+  if(c.step==='device'&&!c.p.brand&&!c.known){
+    c.step='brand';bot(c,'Não reconheci esse celular 🤔 Qual é a marca dele?',QUESTIONS.brand[1]);return;
+  }
+  if(JSON.stringify(c.p)===before&&c.step!=='device'){bot(c,'Não entendi essa 😅 Escolha uma das opções ou digite de outro jeito.',QUESTIONS[c.step][1]);return}
+  if(c.p.brand&&(c.step==='device'||c.step==='brand')){
+    const D={tier:'mid',screen:'m',hz:'90',style:'bal',fingers:'3',level:'md'},asm=[];
+    for(const k in D)if(!c.p[k]){c.p[k]=D[k];asm.push(k)}
+    c.assumed=asm;
+  }
+  await next(c,ack(c));
+}
+
+// ---------- tela ----------
+function esc(s){return s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
+function resHTML(res){
+  const d=Math.round(38+res.f*0.5);
+  return `<div class="title"><span>Sua sensi</span><small>${esc(res.who)}</small></div>`+
+  res.rows.map(([n,v])=>`<div class="s"><div class="top"><span>${n}</span><b>${v}</b></div><div class="bar"><i style="width:${Math.min(100,v/2)}%"></i></div></div>`).join('')+
+  `<div class="fire"><div class="btn" style="width:${d}px;height:${d}px">TIRO</div><div><b>Botão de tiro: ${res.f}%</b><div>Faixa de teste: ${res.fMin}–${res.fMax}%</div>${res.left?`<div>Botão de tiro esquerdo: ${res.left}%</div>`:'<div>Use só 1 botão de tiro.</div>'}</div></div>`+
+  `<div class="fire" style="margin-top:10px"><div><b>${res.dpi?'DPI sugerido: '+res.dpi[0]+'–'+res.dpi[1]:'DPI: não se aplica'}</b><div>${res.dpi?'Só Android: Opções do desenvolvedor → Menor largura (ou um app de DPI). Anote o valor original antes de mudar: o DPI altera o tamanho de toda a interface.':'iPhone não tem DPI configurável: use apenas a sensi.'}</div></div></div>`+
+  `<div class="rbtns"><button data-copy>📋 Copiar</button></div>`+
+  `<ul style="padding-left:18px;margin:12px 0 0;color:var(--muted);font-size:14px">${res.tips.map(t=>`<li style="margin:5px 0">${esc(t)}</li>`).join('')}</ul>`+
+  `<div class="note">Escala 0–200 do Free Fire. É um ponto de partida calculado por regras, não um número oficial da Garena. Ajuste de 2 em 2 pontos no Campo de Treinamento. O DPI sugerido também é uma estimativa: ele muda o tamanho da interface, então teste antes de manter.</div>`;
+}
+function render(){
+  const c=cur();
+  $('#tabs').innerHTML=S.chats.map(x=>`<button class="tab${x.id===S.active?' on':''}" data-id="${x.id}">${esc(x.title)}</button>`).join('')+'<button class="tab new" data-new>＋ Novo celular</button>';
+  const last=c.msgs.length-1;
+  $('#msgs').innerHTML=c.msgs.map((m,i)=>{
+    if(m.gen)return `<div class="gen"><div class="ring"><b>🎯</b></div><div class="lbl">${esc(m.label)}</div><div class="ind"><i></i></div></div>`;
+    if(m.typing)return '<div class="m bot typing"><i></i><i></i><i></i></div>';
+    if(m.res)return `<div class="res${m.fresh?' anim':''}" data-i="${i}">${resHTML(m.res)}</div>`;
+    let h=`<div class="m ${m.r}">${esc(m.t)}</div>`;
+    if(m.chips&&i===last)h+=`<div class="chips">${m.chips.map(t=>`<button class="chip">${esc(t)}</button>`).join('')}</div>`;
+    return h;
+  }).join('');
+  const box=$('#msgs');box.scrollTop=box.scrollHeight;
+  save();
+}
+async function send(text){text=text.trim();const c=cur();if(!text||c.busy)return;const p=handle(c,text);render();await p;render()}
+$('#f').onsubmit=e=>{e.preventDefault();const i=$('#inp');if(cur().busy)return;send(i.value);i.value=''};
+$('#msgs').onclick=async e=>{
+  const ch=e.target.closest('.chip');if(ch){send(ch.textContent);return}
+  if(e.target.closest('[data-copy]')){
+    const i=+e.target.closest('.res').dataset.i;
+    const t=$('#toast');
+    try{await navigator.clipboard.writeText(resText(cur().msgs[i].res));t.textContent='Copiado!'}catch{t.textContent='Não foi possível copiar'}
+    t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);
+  }
+};
+$('#tabs').onclick=e=>{
+  const t=e.target.closest('.tab');if(!t)return;
+  if(t.dataset.new!==undefined)newChat();else S.active=+t.dataset.id;
+  render();
+};
+S.chats.forEach(c=>{c.busy=false;c.msgs=c.msgs.filter(m=>!m.gen&&!m.typing);c.msgs.forEach(m=>{delete m.fresh})});
+if(!S.chats.length)newChat();else if(!cur())S.active=S.chats[0].id;
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
