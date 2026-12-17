@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070b">
+<title>VT SENSI — Sensibilidade Free Fire</title>
+<style>
+:root{--bg:#05070b;--panel:#0d121b;--panel2:#131a27;--line:#1f2a3d;--blue:#1e7bff;--blue2:#5aa2ff;--text:#fff;--muted:#8a97ad}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 400px at 50% -100px,#0c2a5c55,transparent),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100dvh}
+button,select{font:inherit}button{cursor:pointer}
+.app{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#1e7bff,#0a3f99);display:grid;place-items:center;font-weight:900;font-size:22px;letter-spacing:-1px;box-shadow:0 0 24px #1e7bff55}
+h1{margin:0;font-size:26px;letter-spacing:1px;font-weight:900}h1 span{color:var(--blue2)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+label:first-child{margin-top:0}
+select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{flex:1 1 0;min-width:80px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 8px;text-align:center;font-size:14px}
+.opt.on{background:var(--blue);border-color:var(--blue2);font-weight:700}
+.primary{width:100%;margin-top:18px;background:linear-gradient(90deg,#1e7bff,#0a56d6);border:0;color:#fff;font-weight:800;letter-spacing:.5px;border-radius:14px;padding:15px;font-size:16px}
+.res{display:none}.res.show{display:block}
+.title{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:800}
+.title small{color:var(--muted);font-weight:400}
+.s{margin:12px 0}
+.s .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.s .top b{color:var(--blue2);font-size:17px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#070b12;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1e7bff,#7fb7ff);border-radius:99px;transition:width .4s}
+.fire{display:flex;gap:12px;align-items:center;margin-top:16px;padding:14px;border:1px solid var(--blue);border-radius:16px;background:linear-gradient(145deg,#0a1a38,#070d1a)}
+.fire .btn{flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fb7ff,#1e7bff 60%,#0a3f99);box-shadow:0 0 18px #1e7bff88;display:grid;place-items:center;font-size:11px;font-weight:800}
+.fire .info b{font-size:22px;color:var(--blue2)}.fire .info div{color:var(--muted);font-size:13px;margin-top:2px}
+.row{display:flex;gap:8px;margin-top:14px}
+.ghost{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px}
+.tips{padding-left:18px;margin:14px 0 0}.tips li{margin:6px 0;color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:12px;line-height:1.45;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--blue);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;transition:transform .25s}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand"><div class="logo">VT</div><h1>VT <span>SENSI</span></h1></div>
+  <p class="sub">Sensibilidade + tamanho do botão de tiro para qualquer celular.</p>
+
+  <div class="card">
+    <label for="brand">Marca do celular</label>
+    <select id="brand">
+      <option value="samsung">Samsung (Galaxy A, M, S)</option>
+      <option value="motorola">Motorola (Moto G, Edge)</option>
+      <option value="xiaomi">Xiaomi / Redmi / POCO</option>
+      <option value="iphone">iPhone (Apple)</option>
+      <option value="realme">Realme / Oppo / OnePlus</option>
+      <option value="vivo">Vivo / iQOO</option>
+      <option value="infinix">Infinix / Tecno / Itel</option>
+      <option value="asus">Asus ROG / Lenovo Legion / RedMagic</option>
+      <option value="lg">LG / Sony / Nokia / Huawei / Honor</option>
+      <option value="other">Outra marca</option>
+    </select>
+
+    <label>Categoria do aparelho</label>
+    <div class="opts" data-key="tier">
+      <button class="opt" data-v="low">Básico</button>
+      <button class="opt on" data-v="mid">Intermediário</button>
+      <button class="opt" data-v="high">Top de linha</button>
+    </div>
+
+    <label>Tamanho da tela</label>
+    <div class="opts" data-key="screen">
+      <button class="opt" data-v="s">Pequena<br><small>até 6.3"</small></button>
+      <button class="opt on" data-v="m">Média<br><small>6.4–6.6"</small></button>
+      <button class="opt" data-v="l">Grande<br><small>6.7"+</small></button>
+      <button class="opt" data-v="t">Tablet</button>
+    </div>
+
+    <label>Taxa de atualização</label>
+    <div class="opts" data-key="hz">
+      <button class="opt" data-v="60">60 Hz</button>
+      <button class="opt on" data-v="90">90 Hz</button>
+      <button class="opt" data-v="120">120 Hz+</button>
+    </div>
+
+    <label>Estilo de jogo</label>
+    <div class="opts" data-key="style">
+      <button class="opt" data-v="rush">⚡ Rush</button>
+      <button class="opt on" data-v="bal">⚖️ Equilibrado</button>
+      <button class="opt" data-v="snip">🎯 Preciso</button>
+    </div>
+
+    <label>Dedos usados</label>
+    <div class="opts" data-key="fingers">
+      <button class="opt" data-v="2">2 dedos</button>
+      <button class="opt on" data-v="3">3 dedos</button>
+      <button class="opt" data-v="4">4 dedos</button>
+    </div>
+
+    <button class="primary" id="gen">GERAR MINHA SENSI</button>
+  </div>
+
+  <div class="card res" id="res">
+    <div class="title"><span>Sua sensi</span><small id="who"></small></div>
+    <div id="list"></div>
+    <div class="fire">
+      <div class="btn" id="firebtn">TIRO</div>
+      <div class="info"><b id="fsize"></b><div id="frange"></div><div id="fextra"></div></div>
+    </div>
+    <div class="row">
+      <button class="ghost" id="again">🎲 Outra variação</button>
+      <button class="ghost" id="copy">📋 Copiar</button>
+    </div>
+    <ul class="tips" id="tips"></ul>
+    <p class="note">Valores na escala 0–200 do Free Fire. São um ponto de partida calculado por regras (marca, tela, taxa de atualização, estilo e dedos), não números oficiais da Garena. Teste no Campo de Treinamento e ajuste de 2 em 2 pontos. Não mexa no DPI do sistema: ele só muda o tamanho da interface.</p>
+  </div>
+</div>
+<div class="toast" id="toast">Copiado!</div>
+
+<script>
+const st={brand:'samsung',tier:'mid',screen:'m',hz:'90',style:'bal',fingers:'3'};
+const $=s=>document.querySelector(s);
+let variation=0,last=null;
+
+document.querySelectorAll('.opts').forEach(g=>g.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  g.querySelectorAll('.opt').forEach(o=>o.classList.remove('on'));
+  b.classList.add('on');st[g.dataset.key]=b.dataset.v;
+}));
+$('#brand').onchange=e=>st.brand=e.target.value;
+
+function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,Math.round(n)));
+
+// ajustes por marca: resposta de toque típica (aparelhos gamer = toque rápido, básicos = mais lento)
+const BRAND={samsung:0,motorola:2,xiaomi:0,iphone:-3,realme:1,vivo:1,infinix:3,asus:-5,lg:2,other:2};
+const NAME={samsung:'Samsung',motorola:'Motorola',xiaomi:'Xiaomi',iphone:'iPhone',realme:'Realme/Oppo',vivo:'Vivo',infinix:'Infinix',asus:'Gamer',lg:'Outra marca',other:'Outra marca'};
+
+function generate(){
+  const r=rng(hash(Object.values(st).join('|'))+variation*977);
+  const j=()=>Math.round((r()-.5)*6);
+
+  let g=165;
+  g+={rush:8,bal:0,snip:-10}[st.style];
+  g+={low:-4,mid:0,high:3}[st.tier];
+  g+={s:-5,m:0,l:5,t:8}[st.screen];
+  g+={60:3,90:0,120:-3}[st.hz];
+  g+={2:3,3:0,4:-2}[st.fingers];
+  g+=BRAND[st.brand];
+  g+=j();
+
+  const rows=[
+    ['Geral',clamp(g,60,200)],
+    ['Ponto vermelho',clamp(g+6,60,200)],
+    ['Mira 2x',clamp(g-6,50,200)],
+    ['Mira 4x',clamp(g-22,40,200)],
+    ['Mira AWM',clamp(g-78,20,150)],
+    ['Olhadinha',clamp(g-8,50,200)]
+  ];
+
+  // botão de tiro (%): 2 dedos precisa de botão grande; telas grandes aceitam menor
+  let f=55;
+  f+={2:14,3:0,4:-8}[st.fingers];
+  f+={s:-4,m:0,l:3,t:6}[st.screen];
+  f+={rush:5,bal:0,snip:-3}[st.style];
+  f+=Math.round((r()-.5)*4);
+  f=clamp(f,30,85);
+  const fMin=clamp(f-5,25,85),fMax=clamp(f+5,30,95);
+  const extra=st.fingers==='2'?'Use só 1 botão de tiro.':'Botão de tiro esquerdo: '+clamp(f-8,25,80)+'%';
+
+  const tips=[];
+  tips.push(st.style==='rush'?'Rush: se passar do alvo, baixe a Geral em 2 pontos.':st.style==='snip'?'Preciso: se demora a alcançar o inimigo, suba a Geral em 2 pontos.':'Ajuste primeiro a Geral, depois as miras.');
+  if(st.tier==='low')tips.push('Aparelho básico: gráficos suaves e FPS estável valem mais que sensi alta.');
+  if(st.brand==='iphone')tips.push('iPhone: o toque é muito responsivo, então sensi mais baixa costuma ficar melhor.');
+  if(st.hz==='60')tips.push('Tela 60 Hz: o movimento da mira fica menos suave, por isso a sensi sobe um pouco.');
+  tips.push('Teste no Campo de Treinamento: 10 puxadas iguais e veja onde a mira para.');
+
+  last={rows,f,fMin,fMax,extra,tips};
+  render();
+}
+
+function render(){
+  $('#who').textContent=NAME[st.brand]+' · '+{low:'Básico',mid:'Intermediário',high:'Top'}[st.tier];
+  $('#list').innerHTML=last.rows.map(([n,v])=>`<div class="s"><div class="top"><span>${n}</span><b>${v}</b></div><div class="bar"><i style="width:${Math.min(100,v/2)}%"></i></div></div>`).join('');
+  $('#fsize').textContent='Botão de tiro: '+last.f+'%';
+  $('#frange').textContent='Faixa de teste: '+last.fMin+'–'+last.fMax+'%';
+  $('#fextra').textContent=last.extra;
+  const d=Math.round(38+last.f*0.5);$('#firebtn').style.width=$('#firebtn').style.height=d+'px';
+  $('#tips').innerHTML=last.tips.map(t=>`<li>${t}</li>`).join('');
+  $('#res').classList.add('show');
+  $('#res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1600)}
+$('#gen').onclick=()=>{variation=0;generate()};
+$('#again').onclick=()=>{variation++;generate()};
+$('#copy').onclick=async()=>{
+  const t='VT SENSI — Free Fire\n'+last.rows.map(([n,v])=>`${n}: ${v}`).join('\n')+`\nBotão de tiro: ${last.f}% (${last.fMin}–${last.fMax}%)\n${last.extra}`;
+  try{await navigator.clipboard.writeText(t);toast('Copiado!')}catch{toast('Não foi possível copiar')}
+};
+</script>
+</body>
+</html>
