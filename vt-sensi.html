@@ -222,24 +222,28 @@ function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,Math.round(n)));
 function compute(p,variation){
-  const r=rng(hash([p.brand,p.tier,p.screen,p.hz,p.style,p.fingers].join('|'))+variation*977);
+  const r=rng(hash([p.brand,p.tier,p.screen,p.hz,p.style,p.fingers,p.level].join('|'))+variation*977);
   const j=()=>Math.round((r()-.5)*6);
   let g=165+{rush:8,bal:0,snip:-10}[p.style]+{low:-4,mid:0,high:3}[p.tier]+{s:-5,m:0,l:5,t:8}[p.screen]
-    +{60:3,90:0,120:-3}[p.hz]+{2:3,3:0,4:-2}[p.fingers]+BRAND_ADJ[p.brand]+j();
+    +{60:3,90:0,120:-3}[p.hz]+{2:3,3:0,4:-2}[p.fingers]+BRAND_ADJ[p.brand]+{lo:-14,md:0,hi:14}[p.level||'md']+j();
   const rows=[['Geral',clamp(g,60,200)],['Ponto vermelho',clamp(g+6,60,200)],['Mira 2x',clamp(g-6,50,200)],
     ['Mira 4x',clamp(g-22,40,200)],['Mira AWM',clamp(g-78,20,150)],['Olhadinha',clamp(g-8,50,200)]];
   let f=55+{2:14,3:0,4:-8}[p.fingers]+{s:-4,m:0,l:3,t:6}[p.screen]+{rush:5,bal:0,snip:-3}[p.style]+Math.round((r()-.5)*4);
   f=clamp(f,30,85);
+  const lv=p.level||'md';
+  let dpi=null;
+  if(p.brand!=='iphone'){const b0={low:[420,480],mid:[480,540],high:[540,600]}[p.tier],sh={lo:-20,md:0,hi:20}[lv];dpi=[b0[0]+sh,b0[1]+sh]}
   const tips=[];
+  if(dpi&&dpi[1]>600)tips.push('DPI acima de 600: se a mira tremer ou passar do alvo, baixe a sensi em uns 5 pontos.');
   tips.push(p.style==='rush'?'Rush: se passar do alvo, baixe a Geral em 2 pontos.':p.style==='snip'?'Preciso: se demora a alcançar o inimigo, suba a Geral em 2 pontos.':'Ajuste primeiro a Geral e depois as miras.');
   if(p.tier==='low')tips.push('Aparelho básico: gráficos suaves e FPS estável valem mais que sensi alta.');
   if(p.brand==='iphone')tips.push('iPhone: o toque é muito responsivo, então sensi mais baixa costuma ficar melhor.');
   if(p.hz==='60')tips.push('Tela 60 Hz: a mira fica menos suave, por isso a sensi sobe um pouco.');
   tips.push('Teste no Campo de Treinamento: 10 puxadas iguais e veja onde a mira para.');
   return {rows,f,fMin:clamp(f-5,25,85),fMax:clamp(f+5,30,95),left:p.fingers==='2'?null:clamp(f-8,25,80),tips,
-    who:(p.model||BR[p.brand])+' · '+({low:'Básico',mid:'Intermediário',high:'Top'}[p.tier])};
+    dpi,lv,who:(p.model||BR[p.brand])+' · '+({low:'Básico',mid:'Intermediário',high:'Top'}[p.tier])+' · Sensi '+{lo:'baixa',md:'média',hi:'alta'}[lv]};
 }
-function resText(res){return 'VT SENSI — '+res.who+'\n'+res.rows.map(([n,v])=>`${n}: ${v}`).join('\n')+`\nBotão de tiro: ${res.f}% (${res.fMin}–${res.fMax}%)`+(res.left?`\nBotão de tiro esquerdo: ${res.left}%`:'')}
+function resText(res){return 'VT SENSI — '+res.who+'\n'+res.rows.map(([n,v])=>`${n}: ${v}`).join('\n')+`\nBotão de tiro: ${res.f}% (${res.fMin}–${res.fMax}%)`+(res.left?`\nBotão de tiro esquerdo: ${res.left}%`:'')+(res.dpi?`\nDPI sugerido (Android): ${res.dpi[0]}–${res.dpi[1]}`:'\nDPI: iPhone não tem DPI configurável')}
 
 // ---------- chats ----------
 let S;try{S=JSON.parse(localStorage.getItem('vtsensi'))}catch{}
@@ -264,13 +268,13 @@ const bot=(c,t,chips)=>c.msgs.push({r:'bot',t,chips});
 
 function extract(c,n,ns){
   const p=c.p,step=c.step;
-  const m=findModel(ns);
-  if(m){Object.assign(p,{brand:m.brand,tier:m.tier,screen:scr(m.inches),hz:String(m.hz>=120?120:m.hz),model:m.name,inches:m.inches});c.title=m.name;c.known=true;c.est=false;return}
-  const g=guess(n);
-  if(g){Object.assign(p,{brand:g.brand,tier:g.tier,screen:scr(g.inches),hz:String(g.hz>=120?120:g.hz),model:g.name,inches:g.inches});c.title=g.name;c.known=true;c.est=true;return}
-  const b=brandOf(n);
+  const m=findModel(ns);let found=false;
+  if(m){found=true;Object.assign(p,{brand:m.brand,tier:m.tier,screen:scr(m.inches),hz:String(m.hz>=120?120:m.hz),model:m.name,inches:m.inches});c.title=m.name;c.known=true;c.est=false}
+  const g=m?null:guess(n);
+  if(g){found=true;Object.assign(p,{brand:g.brand,tier:g.tier,screen:scr(g.inches),hz:String(g.hz>=120?120:g.hz),model:g.name,inches:g.inches});c.title=g.name;c.known=true;c.est=true}
+  const b=found?null:brandOf(n);
   if(b&&b!==p.brand){p.brand=b;delete p.model;if(c.title==='Novo chat')c.title=BR[b]}
-  if(step==='brand'&&!p.brand&&/outra|outro|other|nao sei/.test(n)){p.brand='other';c.title='Outra marca'}
+  if(!found&&step==='brand'&&!p.brand&&/outra|outro|other|nao sei/.test(n)){p.brand='other';c.title='Outra marca'}
   if(/basico|fraco|entrada/.test(n)||(step==='tier'&&/simples/.test(n)))p.tier='low';
   else if(/intermediari|^media?$|\bmedio\b/.test(n)&&(step==='tier'||/intermediari/.test(n)))p.tier='mid';
   else if(/top de linha|topo|flagship|premium|^top$/.test(n))p.tier='high';
@@ -280,6 +284,8 @@ function extract(c,n,ns){
   if(/tablet|ipad/.test(n))p.screen='t';
   else if(inch&&+inch[1]>=4&&+inch[1]<=13)p.screen=scr(parseFloat(inch[1]+'.'+inch[2]));
   else if(step==='screen'){if(/peque/.test(n))p.screen='s';else if(/med/.test(n))p.screen='m';else if(/grand/.test(n))p.screen='l'}
+  if(/sensi\w*\s*(baixa|media|alta)/.test(n)){p.level={baixa:'lo',media:'md',alta:'hi'}[n.match(/sensi\w*\s*(baixa|media|alta)/)[1]]}
+  else if(/\b(baixa|alta)\b/.test(n))p.level=/baixa/.test(n)?'lo':'hi';
   if(/rush|rusher|rushador/.test(n))p.style='rush';
   else if(/preciso|sniper|awm/.test(n))p.style='snip';
   else if(/equilibrad/.test(n))p.style='bal';
@@ -294,7 +300,7 @@ function ack(c){
                   :`Achei o ${p.model} ✅ (tela de ${p.inches}", ${p.hz} Hz, aparelho ${tn}).`);
   }else if(p.brand&&(c.step==='device'||c.step==='brand'))out.push(`Não tenho esse modelo exato, então montei pela marca ${BR[p.brand]}.`);
   if(c.assumed&&c.assumed.length){
-    const L={tier:'aparelho '+tn,screen:{s:'tela pequena',m:'tela média',l:'tela grande',t:'tablet'}[p.screen],hz:p.hz+' Hz',style:'estilo equilibrado',fingers:'3 dedos'};
+    const L={tier:'aparelho '+tn,screen:{s:'tela pequena',m:'tela média',l:'tela grande',t:'tablet'}[p.screen],hz:p.hz+' Hz',style:'estilo equilibrado',fingers:'3 dedos',level:'sensi média'};
     out.push('Usei como padrão: '+c.assumed.map(k=>L[k]).join(', ')+'.');
   }
   return out.join('\n')||null;
@@ -306,7 +312,7 @@ function next(c,pre){
     const res=compute(c.p,c.variation);
     bot(c,(pre?pre+'\n':'')+'Sensi gerada pra você 👇');
     c.msgs.push({r:'bot',res});
-    bot(c,'Quer ajustar? Escolha abaixo ou escreva ("120hz", "tela 6.7", "básico"…). Para outro celular, digite o modelo: abro um novo chat.',['⚡ Rush','🎯 Preciso','2 dedos','4 dedos','🎲 Outra variação']);
+    bot(c,'Quer sensi baixa, média ou alta? Ou ajustar o resto? Escolha abaixo ou escreva ("120hz", "tela 6.7", "básico"…). Para outro celular, digite o modelo: abro um novo chat.',['Sensi baixa','Sensi média','Sensi alta','⚡ Rush','🎯 Preciso','4 dedos','🎲 Outra variação']);
     return;
   }
   c.step=miss;
@@ -332,7 +338,7 @@ function handle(c,text){
   }
   if(JSON.stringify(c.p)===before&&c.step!=='device'){bot(c,'Não entendi essa 😅 Escolha uma das opções ou digite de outro jeito.',QUESTIONS[c.step][1]);return}
   if(c.p.brand&&(c.step==='device'||c.step==='brand')){
-    const D={tier:'mid',screen:'m',hz:'90',style:'bal',fingers:'3'},asm=[];
+    const D={tier:'mid',screen:'m',hz:'90',style:'bal',fingers:'3',level:'md'},asm=[];
     for(const k in D)if(!c.p[k]){c.p[k]=D[k];asm.push(k)}
     c.assumed=asm;
   }
@@ -346,9 +352,10 @@ function resHTML(res){
   return `<div class="title"><span>Sua sensi</span><small>${esc(res.who)}</small></div>`+
   res.rows.map(([n,v])=>`<div class="s"><div class="top"><span>${n}</span><b>${v}</b></div><div class="bar"><i style="width:${Math.min(100,v/2)}%"></i></div></div>`).join('')+
   `<div class="fire"><div class="btn" style="width:${d}px;height:${d}px">TIRO</div><div><b>Botão de tiro: ${res.f}%</b><div>Faixa de teste: ${res.fMin}–${res.fMax}%</div>${res.left?`<div>Botão de tiro esquerdo: ${res.left}%</div>`:'<div>Use só 1 botão de tiro.</div>'}</div></div>`+
+  `<div class="fire" style="margin-top:10px"><div><b>${res.dpi?'DPI sugerido: '+res.dpi[0]+'–'+res.dpi[1]:'DPI: não se aplica'}</b><div>${res.dpi?'Só Android: Opções do desenvolvedor → Menor largura (ou um app de DPI). Anote o valor original antes de mudar: o DPI altera o tamanho de toda a interface.':'iPhone não tem DPI configurável: use apenas a sensi.'}</div></div></div>`+
   `<div class="rbtns"><button data-copy>📋 Copiar</button></div>`+
   `<ul style="padding-left:18px;margin:12px 0 0;color:var(--muted);font-size:14px">${res.tips.map(t=>`<li style="margin:5px 0">${esc(t)}</li>`).join('')}</ul>`+
-  `<div class="note">Escala 0–200 do Free Fire. É um ponto de partida calculado por regras, não um número oficial da Garena. Ajuste de 2 em 2 pontos no Campo de Treinamento. Não mexa no DPI do sistema: ele só muda o tamanho da interface.</div>`;
+  `<div class="note">Escala 0–200 do Free Fire. É um ponto de partida calculado por regras, não um número oficial da Garena. Ajuste de 2 em 2 pontos no Campo de Treinamento. O DPI sugerido também é uma estimativa: ele muda o tamanho da interface, então teste antes de manter.</div>`;
 }
 function render(){
   const c=cur();
