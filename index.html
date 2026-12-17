@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070b">
+<meta name="description" content="VT SENSI: gerador de sensibilidade, DPI e botão de tiro para Free Fire.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VT SENSI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>VT SENSI — Sensibilidade Free Fire</title>
 <style>
 :root{--bg:#05070b;--panel:#0d121b;--panel2:#131a27;--line:#1f2a3d;--blue:#1e7bff;--blue2:#5aa2ff;--text:#fff;--muted:#8a97ad}
@@ -463,6 +471,7 @@ $('#tabs').onclick=e=>{
 S.chats.forEach(c=>{c.busy=false;c.msgs=c.msgs.filter(m=>!m.gen&&!m.typing);c.msgs.forEach(m=>{delete m.fresh})});
 if(!S.chats.length)newChat();else if(!cur())S.active=S.chats[0].id;
 render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
