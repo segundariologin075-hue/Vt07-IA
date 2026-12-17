@@ -192,4 +192,8 @@ if __name__=="__main__":
          dict(outfit="jacket",top=(225,110,150),acc=(255,240,200),pants=(35,35,45),shoes=(240,240,240),hair=(150,90,40),hairstyle="ponytail",fem=True,iris=(60,130,90))]
     for i,kw in enumerate(PED):
         for ps in("walkA","walkB"): sprite(f"{o}/ped{i}_{ps}.png","neutral",ps,**kw)
+    sprite(f"{o}/driver_calm.png","neutral","wheel",**dr)
+    sprite(f"{o}/chief_happy.png","happy","hips",**ch)
+    for i,kw in enumerate(PED):
+        sprite(f"{o}/ped{i}_idle.png","neutral","idle",**kw); sprite(f"{o}/ped{i}_sweat.png","sweat","idle",**kw); sprite(f"{o}/ped{i}_happy.png","happy","point",**kw)
     sombra(f"{o}/sombra.png")

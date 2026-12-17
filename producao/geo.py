@@ -34,12 +34,12 @@ class MB:
             th=math.pi*j/rings; ph=2*math.pi*i/seg; return (cx+r*math.sin(th)*math.cos(ph),cy+r*math.sin(th)*math.sin(ph),cz+r*sz*math.cos(th))
         for j in range(rings):
             for i in range(seg): s.poly([V(i,j),V(i+1,j),V(i+1,j+1),V(i,j+1)])
-    def build(s,name,mat,loc=(0,0,0),rotz=0,bev=0,parent=None):
+    def build(s,name,mat,loc=(0,0,0),rotz=0,bev=0,parent=None,rotx=0):
         if not s.f: return None
         me=bpy.data.meshes.new(name); me.from_pydata(s.v,[],s.f); me.update()
         bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
         o=bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(mat)
-        o.location=loc; o.rotation_euler=(0,0,rotz)
+        o.location=loc; o.rotation_euler=(rotx,0,rotz)
         if bev: md=o.modifiers.new("b","BEVEL"); md.width=bev; md.segments=3; md.angle_limit=math.radians(50)
         if parent: o.parent=parent
         return o

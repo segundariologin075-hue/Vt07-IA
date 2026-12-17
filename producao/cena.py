@@ -146,7 +146,7 @@ PROF={ # perfil (y,z): carroceria; janelas definidas pelos pontos do habitáculo
    wind=((.44,1.51),(1.04,1.08)),rear=((-1.04,1.51),(-1.93,1.2)),side=[(-1.8,1.2),(-1.0,1.5),(-.2,1.5),(-.2,1.1)],side2=[(-.08,1.1),(-.08,1.5),(.38,1.5),(.98,1.1)],wb=1.25,L=2.1),
  "suv":dict(body=[(-2.3,.40),(-2.32,1.2),(-2.2,1.78),(.85,1.8),(1.38,1.32),(2.1,1.14),(2.3,.98),(2.32,.5),(2.25,.40)],
    wind=((.88,1.76),(1.33,1.34)),rear=((-2.22,1.72),(-2.3,1.28)),side=[(-2.1,1.3),(-2.15,1.74),(-.5,1.74),(-.5,1.3)],side2=[(-.35,1.3),(-.35,1.74),(.82,1.74),(1.28,1.34)],wb=1.5,L=2.32)}
-def car(x,y,color,kind="sedan",taxi=False,face=1):
+def car(x,y,color,kind="sedan",taxi=False,face=1,rz_extra=0,tilt=0,static=False):
     P=PROF[kind]; w=1.9 if kind!="suv" else 2.0; hw=w/2
     body=MB(); body.extrude_yz(P["body"],-hw,hw)
     glass=MB(); det=MB(); tire=MB(); rim=MB(); spoke=MB(); lit=MB(); tail=MB(); chk=MB(); sign=MB(); chrome=MB()
@@ -181,104 +181,153 @@ def car(x,y,color,kind="sedan",taxi=False,face=1):
     paint=mat(color,.22); 
     try: paint.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value=.7
     except Exception: pass
-    loc=(x,y,0); rz=0 if face>0 else math.pi
-    emp=bpy.data.objects.new('car',None); sc.collection.objects.link(emp); CARS.append(emp)
+    loc=(x,y,0); rz=(0 if face>0 else math.pi)+rz_extra
+    emp=bpy.data.objects.new('car',None); sc.collection.objects.link(emp)
+    if not static: CARS.append(emp)
     for nm,m,mt,bv in(("body",body,paint,.11),("glass",glass,mat((.03,.06,.1),.05,metal=.3),0),("det",det,mat((.05,.05,.06),.6),0),("tire",tire,mat((.025,.025,.025),.85),0),("rim",rim,mat((.82,.82,.85),.2,metal=1),0),("spoke",spoke,mat((.1,.1,.12),.4),0),
                      ("lit",lit,mat((1,.97,.8),.2,7),0),("tail",tail,mat((1,.08,.04),.3,4),0),("plate",plate,mat((.95,.95,.9),.5),0),("chrome",chrome,mat((.85,.85,.88),.2,metal=1),0)):
-        m.build(nm,mt,loc,rz,bv,parent=emp)
-    if taxi: chk.build("chk",CHK,loc,rz,0,parent=emp); sign.build("sign",mat((1,.9,.4),.3,3),loc,rz,.04,parent=emp)
+        m.build(nm,mt,loc,rz,bv,parent=emp,rotx=tilt)
+    if taxi: chk.build("chk",CHK,loc,rz,0,parent=emp,rotx=tilt); sign.build("sign",mat((1,.9,.4),.3,3),loc,rz,.04,parent=emp,rotx=tilt)
     return emp
 yel=(1,.72,.02); cores=[(.75,.08,.08),(.08,.5,.58),(.88,.88,.9),(.1,.15,.45),yel,(.15,.5,.2),(.9,.45,.05),(.2,.2,.22)]
 kinds=["sedan","hatch","suv","sedan"]
 for _ in range(14): car(3.2,random.uniform(-10,150),random.choice(cores),random.choice(kinds),face=1)
 for _ in range(10): car(-3.2,random.uniform(-10,150),random.choice(cores),random.choice(kinds),face=-1)
 car(-3.2,14,yel,"sedan",taxi=True,face=-1); car(3.2,9,yel,"sedan",taxi=True,face=1); car(3.2,32,yel,"hatch",taxi=True,face=1)
-# placa: dias desde último acidente
-TX.placa(A+"/placa.png"); boardm=tex_mat(A+"/placa.png",emit=.12,rough=.5)
-box((8.7,22,5.2),(.5,8.4,8.4),mat((.08,.08,.08),.5),bev=.1)
-bpy.ops.mesh.primitive_plane_add(size=1,location=(8.4,22,5.2)); face=bpy.context.object; face.scale=(7.6,7.6,1)
-face.rotation_euler=(math.pi/2,0,-math.pi/2); face.data.materials.append(boardm)
-for z in(1.0,): box((8.7,22,z),(.4,.4,2.0),mat((.2,.2,.2)))
-for i in range(12):                     # lâmpadas ao redor da placa
-    for pos in ((8.35,22-3.9+i*.7,9.2),(8.35,22-3.9+i*.7,1.2)): pass
+import json
+TP=json.load(open(HERE+"/out/tempos.json")); TOTAL=30.0; NF=int(TOTAL*30)
+def at(b,off=0.0): return TP[b]["inicio"]+off
+def fr(t): return int(round(t*30))+1
+# ---------- zonas novas: acidente (y=-110) e esquina com placas de PARE (y=-80) ----------
+car(-2.4,-106,(.75,.08,.08),"sedan",rz_extra=.7,tilt=.07,static=True); car(1.3,-111,yel,"hatch",taxi=True,face=-1,rz_extra=-.55,tilt=-.09,static=True)
+car(3.4,-101,(.1,.15,.45),"suv",rz_extra=.35,tilt=.05,static=True); car(-3.6,-119,(.15,.5,.2),"sedan",face=-1,rz_extra=-.3,static=True)
+car(-3.2,-70,yel,"sedan",taxi=True,face=-1,static=True)
+sm=MB()
+for (x,y,z,r) in((-2.4,-104,1.6,.55),(-2.2,-104.3,2.3,.7),(-2.5,-104,3.1,.8),(1.3,-109,1.7,.5),(1.5,-109,2.4,.65),(1.2,-109.3,3.1,.75)): sm.sphere((x,y,z),r,8,6)
+smoke=sm.build("fumaca",mat((.35,.35,.37),.95))
+deb=MB(); deb.box(-.9,-.6,-114,-113.7,0,.12); deb.box(2.4,2.8,-107,-106.6,0,.1); deb.box(.3,.9,-103,-102.8,0,.08); deb.cyl((-1.0,-100,.3),.32,.28,'y',12); deb.build("detritos",mat((.1,.1,.1),.8))
+TX.pare(A+"/pare.png"); pm=tex_mat(A+"/pare.png",alpha=True,emit=.25)
+for sx in(-1,1):
+    for yy in(-70,-80,-90):
+        cyl((sx*6.4,yy,1.25),.05,2.5,mat((.5,.5,.5),.4,metal=.8),rot=(0,0,0),v=8)
+        bpy.ops.mesh.primitive_plane_add(size=1,location=(sx*6.4,yy+.07,2.55)); o=bpy.context.object; o.scale=(1.15,1.15,1); o.rotation_euler=(math.pi/2,0,math.pi); o.data.materials.append(pm)
+# ---------- placa: dias desde o último acidente (0,1,2,10,30) ----------
+box((8.7,22,5.2),(.5,8.4,8.4),mat((.08,.08,.08),.5),bev=.1); box((8.7,22,1.0),(.4,.4,2.0),mat((.2,.2,.2)))
+SPR={}; SH=[]
+SIGNS={}
+for nn in("0","1","2","10","30"):
+    TX.placa(A+f"/placa_{nn}.png",nn); bpy.ops.mesh.primitive_plane_add(size=1,location=(8.4,22,5.2)); f_=bpy.context.object; f_.scale=(7.6,7.6,1)
+    f_.rotation_euler=(math.pi/2,0,-math.pi/2); f_.data.materials.append(tex_mat(A+f"/placa_{nn}.png",emit=.12,rough=.5)); f_.name="sign_"+nn; SPR["sign_"+nn]=f_
 # ---------- sprites ----------
-def sprite(img,loc,h,name,shadow=True,w_ratio=300/640):
+def sprite(img,loc,h,name,shadow=True,w_ratio=300/640,bobber=True):
     bpy.ops.mesh.primitive_plane_add(size=1,location=loc); o=bpy.context.object; o.name=name
     o.scale=(h*w_ratio,h,1); o.rotation_euler=(math.pi/2,0,0)
-    m=tex_mat(A+"/"+img,emit=.55,alpha=True); o.data.materials.append(m); o.location.z=loc[2]+h/2
+    o.data.materials.append(tex_mat(A+"/"+img,emit=.55,alpha=True)); o.location.z=loc[2]+h/2
     c=o.constraints.new('TRACK_TO'); c.up_axis='UP_Y'; c.track_axis='TRACK_Z'
+    SPR[name]=o
     if shadow:
         bpy.ops.mesh.primitive_plane_add(size=1,location=(loc[0],loc[1],loc[2]+.03)); s=bpy.context.object; s.scale=(h*.55,h*.28,1)
-        s.data.materials.append(tex_mat(A+"/sombra.png",alpha=True,emit=0)); o["sh"]=s.name
-        s.parent=None; SH.append((o,s))
+        s.data.materials.append(tex_mat(A+"/sombra.png",alpha=True,emit=0)); SH.append((o,s))
     return o
-SH=[]
-chief=sprite("chief_neutral.png",(-0.2,15.5,0),3.5,"chief"); chiefw=sprite("chief_sweat.png",(-0.2,15.5,0),3.5,"chiefw"); chiefp=sprite("chief_point.png",(-0.2,15.5,0),3.5,"chiefp")
-chief_b=sprite("chief_point.png",(7.0,19,0),3.2,"chief_b")
-# multidão caminhando pela calçada direita (cena da placa)
-PEDS=[]
+BOBS=[]
+def S(img,loc,h,name,**kw): o=sprite(img,loc,h,name,**kw); BOBS.append(o); return o
+S("chief_neutral.png",(-0.2,15.5,0),3.5,"chief_n"); S("chief_point.png",(-0.2,15.5,0),3.5,"chief_p"); S("chief_happy.png",(-0.2,15.5,0),3.5,"chief_h")
+S("chief_point.png",(7.0,19,0),3.2,"chief_sign"); S("chief_happy.png",(7.0,19,0),3.2,"chief_sign_h"); S("chief_point.png",(4.2,-74,0),3.4,"chief_stop")
+for j,(i,x,y) in enumerate(((0,-1.5,-109.5),(2,0.3,-114),(4,3.4,-106),(5,-3.2,-112))): S(f"ped{i}_sweat.png",(x,y,0),2.9,f"pw{j}")
+for j,(i,x,y) in enumerate(((1,6.8,-98),(3,7.5,-101),(5,6.3,-104))): S(f"ped{i}_idle.png",(x,y,0),3.0,f"ps{j}")
 for i in range(6):
-    a=sprite(f"ped{i}_walkA.png",(6.8,14+i*2.2,0),3.0,f"pa{i}"); b=sprite(f"ped{i}_walkB.png",(6.8,14+i*2.2,0),3.0,f"pb{i}"); PEDS.append((a,b,i))
+    S(f"ped{i}_idle.png",(6.6+(i%2)*.5,16.5+i*1.5,0),3.0,f"pi{i}"); S(f"ped{i}_happy.png",(6.6+(i%2)*.5,16.5+i*1.5,0),3.0,f"ph{i}")
+WALK=[]
+for i in range(6):
+    a=sprite(f"ped{i}_walkA.png",(6.8,12+i*2.0,0),3.0,f"wa{i}"); b=sprite(f"ped{i}_walkB.png",(6.8,12+i*2.0,0),3.0,f"wb{i}"); WALK.append((a,b,i))
 # ---------- interior do carro ----------
 CX,CY=3.2,-150
 cint=mat((.12,.12,.14),.7); seat=mat((.3,.2,.15),.8)
-box((CX,CY-.2,-.05),(2.0,4.4,.1),cint); box((CX,CY+1.5,.9),(1.9,.9,.8),cint,bev=.1)              # painel
-box((CX-.6,CY-1.1,.75),(.8,.25,1.1),seat,bev=.08); box((CX-.6,CY-.5,.45),(.8,1.0,.25),seat,bev=.08) # encosto/assento
-box((CX+.6,CY-.9,.7),(.8,.25,1.0),seat,bev=.08)
-for sx in(-1,1): box((CX+sx*.98,CY-.2,1.0),(.12,3.2,1.2),cint,bev=.03)                           # portas
-for sx in(-1,1): box((CX+sx*.95,CY+1.1,1.5),(.08,.12,1.2),cint)                                  # coluna A
+box((CX,CY-.2,-.05),(2.0,4.4,.1),cint); box((CX,CY+1.5,.9),(1.9,.9,.8),cint,bev=.1)
+box((CX-.6,CY-1.1,.75),(.8,.25,1.1),seat,bev=.08); box((CX-.6,CY-.5,.45),(.8,1.0,.25),seat,bev=.08); box((CX+.6,CY-.9,.7),(.8,.25,1.0),seat,bev=.08)
+for sx in(-1,1): box((CX+sx*.98,CY-.2,1.0),(.12,3.2,1.2),cint,bev=.03); box((CX+sx*.95,CY+1.1,1.5),(.08,.12,1.2),cint)
 bpy.ops.mesh.primitive_torus_add(location=(CX-.6,CY+.5,1.12),major_radius=.48,minor_radius=.055,rotation=(math.radians(62),0,0)); wheel=bpy.context.object; wheel.data.materials.append(mat((.04,.04,.04),.4))
 cyl((CX-.6,CY+.5,1.12),.14,.1,mat((.7,.7,.72),.3,metal=1),rot=(math.radians(62),0,0))
-drv=sprite("driver_shock.png",(CX-.6,CY-.2,.35),2.5,"drv",shadow=False); drvs=sprite("driver_smug.png",(CX-.6,CY-.2,.35),2.5,"drvs",shadow=False)
+sprite("driver_smug.png",(CX-.6,CY-.2,.35),2.5,"drv_smug",shadow=False); sprite("driver_calm.png",(CX-.6,CY-.2,.35),2.5,"drv_calm",shadow=False)
+# ---------- roteiro de planos (tempo ancorado nas frases da narração) ----------
+SH_=[]  # (t, nome, cam(p0,p1,t0,t1,lens), vis, sfx[(t,tipo,args...)])
+def sh(t,nome,cam,vis,sfx=()): SH_.append(dict(t=t,nome=nome,cam=cam,vis=list(vis),sfx=list(sfx)))
+CH=(-0.2,15.5)
+sh(0.0,"aerea",((-6,-30,38),(2,25,14),(0,70,2),(0,40,3),24),[],[(.5,"passby",1.6,150,95,1,1),(1.4,"passby",1.4,130,85,-1,.8),(2.0,"horn",.35,.2,.6)])
+sh(at(1),"acidente",((-9,-88,5.5),(-6,-92,4.0),(0,-110,1.2),(0,-110,1.4),28),["pw0","pw1","pw2","pw3"],[(.15,"crash"),(.7,"horn",.5,.4,-.3),(1.5,"horn",.35,.3,.4)])
+sh(at(1,2.2),"indiferentes",((1,-92,1.6),(0.5,-93,1.6),(6.8,-100,1.8),(6.8,-100,1.8),30),["ps0","ps1","ps2"],[(.4,"horn",.3,.2,.5),(1.0,"passby",1.4,140,90,-1,.7)])
+sh(at(2),"chefe_revela",((0.8,2,0.5),(0.6,5,0.7),(CH[0],CH[1],2.2),(CH[0],CH[1],2.4),26),["chief_n"],[(.9,"whistle")])
+sh(at(2,1.5),"chefe_close",((1.5,11,2.3),(1.2,12.2,2.3),(CH[0],CH[1],2.6),(CH[0],CH[1],2.7),40),["chief_p"],[(.2,"passby",1.4,150,95,1,.7)])
+sh(at(3),"placas_pare",((0.3,-58,2.3),(-.2,-64,2.4),(0,-84,2.3),(0,-86,2.3),32),["chief_stop"],[(.5,"horn",.3,.3,.3),(1.2,"whistle")])
+sh(at(3,2.3),"motorista_ri",((CX+1.5,CY+3.4,1.8),(CX+1.2,CY+3.0,1.75),(CX-.6,CY-.2,1.7),(CX-.6,CY-.2,1.75),30),["drv_smug"],[(0,"engine",2.3)])
+sh(at(4),"placa_revela",((-1,8,1.2),(3.2,15.5,5.4),(8.4,22,3.5),(8.4,22,5.2),30),["sign_0","chief_sign"],[(.3,"passby",1.5,150,95,1,.8)])
+sh(at(4,2.6),"placa_chefe",((4.2,17.5,4.0),(5.2,19,4.4),(8.4,22,4.8),(8.4,22,5.0),34),["sign_0","chief_sign"],[(0,"boom"),(.1,"clicks",7),(1.55,"ding",1568,.35)])
+sh(at(5),"pedestres_passam",((2.5,10,1.9),(2.5,12,1.9),(6.8,16,1.9),(6.8,14,1.9),30),["sign_0"]+[f"w{k}{i}" for i in range(6) for k in "ab"],[(.2,"passby",1.4,140,90,-1,.7)])
+sh(at(6),"todos_olham",((0,27,2.4),(1,25,2.6),(7.2,19,2.2),(7.2,19,2.4),30),["sign_0"]+[f"pi{i}" for i in range(6)],[(.6,"murmur",1.2)])
+sh(at(6,1.9),"motorista_cuidado",((CX+1.9,CY+2.7,1.7),(CX+1.6,CY+2.4,1.7),(CX-.6,CY-.2,1.65),(CX-.6,CY-.2,1.7),34),["drv_calm"],[(0,"engine",1.9)])
+sh(at(7),"placa_1",((4,14,4.2),(3.4,15,4.4),(8.4,22,5),(8.4,22,5.2),34),["sign_1","chief_sign"],[(0,"clicks",5),(.3,"ding",1568,.3)])
+sh(at(7,.95),"placa_2",((-1,18,4),(1,19,4.2),(8.4,22,5.2),(8.4,22,5.2),30),["sign_2","chief_sign"],[(0,"clicks",5),(.3,"ding",1760,.3)])
+sh(at(7,1.9),"placa_10",((5,10,3.0),(4.4,12,3.3),(8.4,22,5.3),(8.4,22,5.3),32),["sign_10","chief_sign"],[(0,"clicks",6),(.3,"ding",1976,.3)])
+sh(at(8),"placa_30",((-3,8,2.8),(4,14,5.0),(8.4,22,5.3),(8.4,22,5.4),28),["sign_30","chief_sign_h"]+[f"ph{i}" for i in range(6)],[(0,"clicks",8),(.4,"ding",1568,.4),(.5,"applause",1.7)])
+sh(at(9),"aerea_ordem",((6,-10,22),(-4,40,16),(0,60,2),(0,45,2),26),[],[(.2,"passby",1.6,150,95,1,.8),(1.0,"passby",1.4,130,85,-1,.7)])
+sh(at(9,1.8),"chefe_final",((-1.2,3,1.5),(-0.9,6,1.7),(CH[0],CH[1],2.5),(CH[0],CH[1],2.6),30),["chief_h"],[(.2,"screech",.9),(1.3,"ding",1318,.3)])
+SH_.append(dict(t=TOTAL))
 # ---------- câmeras ----------
-from mathutils import Vector
 def mkcam(name,lens):
-    cd=bpy.data.cameras.new(name); cd.lens=lens; cd.dof.use_dof=False; o=bpy.data.objects.new(name,cd); sc.collection.objects.link(o)
+    cd=bpy.data.cameras.new(name); cd.lens=lens; o=bpy.data.objects.new(name,cd); sc.collection.objects.link(o)
     t=bpy.data.objects.new(name+"t",None); sc.collection.objects.link(t); c=o.constraints.new('TRACK_TO'); c.target=t; c.track_axis='TRACK_NEGATIVE_Z'; c.up_axis='UP_Y'; return o,t
 bpy.context.preferences.edit.keyframe_new_interpolation_type='BEZIER'
 def key(o,f,loc): o.location=loc; o.keyframe_insert("location",frame=f)
-def shot(name,fa,fb,p0,p1,t0,t1,lens=28):
-    o,t=mkcam(name,lens); key(o,fa,p0); key(o,fb,p1); key(t,fa,t0); key(t,fb,t1)
-    m=sc.timeline_markers.new(name,frame=fa); m.camera=o
-shot("s1",1,81,(-6,-30,38),(2,25,14),(0,70,2),(0,40,3),24)
-shot("s2",82,156,(0.9,1,1.8),(0.5,6,1.8),(-1,15.5,2.4),(-1,15.5,2.6),30)
-shot("s3",157,231,(-3,8,3.2),(3.5,17.5,4.3),(8.3,22,5),(8.3,22,5),32)
-shot("s4",232,300,(CX+1.5,CY+3.4,1.8),(CX+1.2,CY+3.0,1.75),(CX-.6,CY-.2,1.7),(CX-.6,CY-.2,1.75),30)
-# ---------- animação ----------
-def bob(o,fa,fb,amp,period,axis=2):
-    base=o.location[axis]
-    for f in range(fa,fb+1,3):
-        o.location[axis]=base+amp*abs(math.sin((f-fa)/period*math.pi)); o.keyframe_insert("location",index=axis,frame=f)
-    o.location[axis]=base
-def vis(o,fn,fa=1,fb=300,step=1):
-    for f in range(fa,fb+1,step): o.hide_render=not fn(f); o.keyframe_insert("hide_render",frame=f)
-bob(chief,82,156,.1,6); bob(chiefw,82,156,.1,6); bob(chiefp,82,156,.1,6); bob(chief_b,157,231,.08,7)
-vis(chief,lambda f:f<105); vis(chiefw,lambda f:105<=f<135); vis(chiefp,lambda f:f>=135 or False)
-chief_b.hide_render=False
-for a,b,i in PEDS:                        # caminhada: alterna pernas, desloca pela calçada
-    x0=(6.8 if i%2==0 else 6.4); y0=a.location.y
-    for obj in(a,b):
-        obj.location.y=y0; obj.keyframe_insert("location",index=1,frame=157); obj.location.y=y0-8; obj.keyframe_insert("location",index=1,frame=231)
-    vis(a,lambda f,i=i:(f//5+i)%2==0,157,231); vis(b,lambda f,i=i:(f//5+i)%2==1,157,231)
-    a.hide_render=b.hide_render=False
-    for obj in(a,b):
-        if not(157<=obj.location.y): pass
-for a,b,i in PEDS:   # fora do plano 3 ficam invisíveis
-    for obj,fn in((a,lambda f,i=i:157<=f<=231 and (f//5+i)%2==0),(b,lambda f,i=i:157<=f<=231 and (f//5+i)%2==1)): vis(obj,fn)
-vis(drv,lambda f:f<268); vis(drvs,lambda f:f>=268)
-for f in range(240,300,2):
-    wheel.rotation_euler[1]=math.radians(8*math.sin(f*.9)*(1 if f<268 else .3)); wheel.keyframe_insert("rotation_euler",frame=f)
+VK={}   # objeto -> {frame: oculto}
+for idx,s_ in enumerate(SH_[:-1]):
+    fa=fr(s_["t"]); fb=fr(SH_[idx+1]["t"])-1; p0,p1,t0,t1,lens=s_["cam"]
+    o,t=mkcam(s_["nome"],lens); key(o,fa,p0); key(o,fb,p1); key(t,fa,t0); key(t,fb,t1)
+    sc.timeline_markers.new(s_["nome"],frame=fa).camera=o
+    s_["fa"],s_["fb"]=fa,fb
+    for nm,ob in SPR.items():
+        VK.setdefault(ob,{})[fa]=(nm not in s_["vis"])
+# pedestres andando: alterna pernas e desloca pela calçada no plano "pedestres_passam"
+w_shot=[s_ for s_ in SH_[:-1] if s_["nome"]=="pedestres_passam"][0]; wa,wb=w_shot["fa"],w_shot["fb"]
+bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
+for a,b,i in WALK:
+    y0=a.location.y
+    for ob in(a,b):
+        ob.location.y=y0; ob.keyframe_insert("location",index=1,frame=wa); ob.location.y=y0-5.5; ob.keyframe_insert("location",index=1,frame=wb)
+    for f in range(wa,wb+1,5):
+        VK[a][f]=not((f//5+i)%2==0); VK[b][f]=not((f//5+i)%2==1)
+    VK[a][wb+1]=True; VK[b][wb+1]=True
+# respiração/balanço dos personagens parados
+bpy.context.preferences.edit.keyframe_new_interpolation_type='BEZIER'
+for j,ob in enumerate(BOBS):
+    base=ob.location.z
+    for f in range(1,NF+1,6):
+        ob.location.z=base+.05*abs(math.sin((f+j*5)/9.0)); ob.keyframe_insert("location",index=2,frame=f)
+    ob.location.z=base
+for ob,d in VK.items():
+    for f in sorted(d): ob.hide_render=d[f]; ob.keyframe_insert("hide_render",frame=f)
+for o_,s_ in SH:
+    cn=s_.constraints.new('COPY_LOCATION'); cn.target=o_; cn.use_z=False
+    if o_ in VK:
+        for f in sorted(VK[o_]): s_.hide_render=VK[o_][f]; s_.keyframe_insert("hide_render",frame=f)
+# volante e fumaça
+for f in range(1,NF+1,2): wheel.rotation_euler[1]=math.radians(2.5*math.sin(f*.5)); wheel.keyframe_insert("rotation_euler",frame=f)
+smoke.location.z=0; smoke.keyframe_insert("location",index=2,frame=1); smoke.location.z=1.2; smoke.keyframe_insert("location",index=2,frame=NF)
+# tráfego (mais lento: 900 quadros)
 bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
 for e in CARS:
-    sp=random.uniform(.08,.16); d=1 if e.children[0].location.x>0 else -1
-    e.location=(0,0,0); e.keyframe_insert("location",frame=1); e.location=(0,d*sp*300,0); e.keyframe_insert("location",frame=300)
-# sombras seguem sprites (estáticas; pedestres acompanham)
-for o,s in SH:
-    cns=s.constraints.new('COPY_LOCATION'); cns.target=o; cns.use_z=False
-    s.hide_render=False
-    if o.name.startswith(("pa","pb")): vis(s,lambda f,o=o:157<=f<=231)
-if os.environ.get("FRAMES"):
-    for fr in os.environ["FRAMES"].split(","):
-        sc.frame_set(int(fr)); sc.render.filepath=HERE+"/render/f_%04d"%int(fr); bpy.ops.render.render(write_still=True)
+    sp=random.uniform(.03,.055); d=1 if e.children[0].location.x>0 else -1
+    e.location=(0,0,0); e.keyframe_insert("location",frame=1); e.location=(0,d*sp*NF,0); e.keyframe_insert("location",frame=NF)
+# eventos de som (lidos por audio_legendas.py)
+ev=[]
+for i,s_ in enumerate(SH_[:-1]):
+    if i>0: ev.append(dict(t=s_["t"],tipo="whoosh"))
+    for e in s_["sfx"]: ev.append(dict(t=round(s_["t"]+e[0],3),tipo=e[1],args=list(e[2:])))
+json.dump(dict(total=TOTAL,eventos=ev,planos=[dict(t=s_["t"],nome=s_["nome"]) for s_ in SH_[:-1]]),open(HERE+"/out/eventos.json","w"),indent=1)
+sc.render.fps=30
+FR=os.environ.get("FRAMES")
+if FR=="mid": FR=",".join(str((s_["fa"]+s_["fb"])//2) for s_ in SH_[:-1])
+if FR:
+    for frn in FR.split(","):
+        sc.frame_set(int(frn)); sc.render.filepath=HERE+"/render/f_%04d"%int(frn); bpy.ops.render.render(write_still=True)
 else:
     sc.frame_start,sc.frame_end=f0,f1; bpy.ops.render.render(animation=True)

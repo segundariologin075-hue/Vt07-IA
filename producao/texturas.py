@@ -50,5 +50,13 @@ def checker(path):
 def placa(path,n="0"):
     im=Image.new("RGB",(512,512),(20,120,70)); d=ImageDraw.Draw(im)
     d.rectangle([14,14,498,498],outline=(240,240,230),width=8)
-    d.text((256,90),"DIAS DESDE O",font=F(44),fill="white",anchor="mm"); d.text((256,150),"ÚLTIMO ACIDENTE",font=F(40),fill="white",anchor="mm")
-    d.rectangle([160,200,352,470],fill=(15,15,15)); d.rectangle([160,334,352,338],fill=(60,60,60)); d.text((256,335),n,font=F(250),fill="white",anchor="mm"); im.save(path)
+    d.text((256,90),"DIAS DESDE O",font=F(42),fill="white",anchor="mm"); d.text((256,150),"ÚLTIMO ACIDENTE",font=F(33),fill="white",anchor="mm")
+    d.rectangle([160,200,352,470],fill=(15,15,15)); d.rectangle([160,334,352,338],fill=(60,60,60)); d.text((256,335),n,font=F(250 if len(n)==1 else 165),fill="white",anchor="mm"); im.save(path)
+
+def pare(path):
+    import math
+    S=256; im=Image.new("RGBA",(S,S),(0,0,0,0)); d=ImageDraw.Draw(im); c=S/2; r=S/2-6
+    pts=[(c+r*math.cos(math.pi/8+i*math.pi/4),c+r*math.sin(math.pi/8+i*math.pi/4)) for i in range(8)]
+    d.polygon(pts,fill=(255,255,255,255)); r2=r-12
+    d.polygon([(c+r2*math.cos(math.pi/8+i*math.pi/4),c+r2*math.sin(math.pi/8+i*math.pi/4)) for i in range(8)],fill=(200,20,25,255))
+    d.text((c,c),"PARE",font=F(70),fill="white",anchor="mm"); im.save(path)

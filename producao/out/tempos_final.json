@@ -1,0 +1,52 @@
+[
+ {
+  "texto": "Esta cidade tinha os piores acidentes do país.",
+  "inicio": 0.15,
+  "fim": 2.445
+ },
+ {
+  "texto": "Todo dia, carros batiam em todo lugar, e ninguém mais se importava.",
+  "inicio": 2.745,
+  "fim": 5.847
+ },
+ {
+  "texto": "Então o novo chefe de trânsito decidiu mudar tudo.",
+  "inicio": 6.147,
+  "fim": 8.384
+ },
+ {
+  "texto": "Ele colocou placas em cada esquina, mas os motoristas só riam dele.",
+  "inicio": 8.684,
+  "fim": 11.692
+ },
+ {
+  "texto": "Até que um dia, ele instalou uma placa gigante: dias desde o último acidente. Zero.",
+  "inicio": 11.992,
+  "fim": 16.491
+ },
+ {
+  "texto": "No começo, ninguém ligou.",
+  "inicio": 16.791,
+  "fim": 18.006
+ },
+ {
+  "texto": "Mas todo mundo passou a olhar a placa, e a dirigir com mais cuidado.",
+  "inicio": 18.306,
+  "fim": 21.297
+ },
+ {
+  "texto": "Um dia. Depois dois. Depois dez.",
+  "inicio": 21.597,
+  "fim": 24.413
+ },
+ {
+  "texto": "Hoje, são trinta dias sem nenhum acidente.",
+  "inicio": 24.713,
+  "fim": 26.49
+ },
+ {
+  "texto": "Um número simples, que fez a cidade inteira pisar no freio.",
+  "inicio": 26.79,
+  "fim": 29.34
+ }
+]

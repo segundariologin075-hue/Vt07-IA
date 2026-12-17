@@ -1,0 +1,418 @@
+{
+ "total": 30.0,
+ "eventos": [
+  {
+   "t": 0.5,
+   "tipo": "passby",
+   "args": [
+    1.6,
+    150,
+    95,
+    1,
+    1
+   ]
+  },
+  {
+   "t": 1.4,
+   "tipo": "passby",
+   "args": [
+    1.4,
+    130,
+    85,
+    -1,
+    0.8
+   ]
+  },
+  {
+   "t": 2.0,
+   "tipo": "horn",
+   "args": [
+    0.35,
+    0.2,
+    0.6
+   ]
+  },
+  {
+   "t": 2.745,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 2.895,
+   "tipo": "crash",
+   "args": []
+  },
+  {
+   "t": 3.445,
+   "tipo": "horn",
+   "args": [
+    0.5,
+    0.4,
+    -0.3
+   ]
+  },
+  {
+   "t": 4.245,
+   "tipo": "horn",
+   "args": [
+    0.35,
+    0.3,
+    0.4
+   ]
+  },
+  {
+   "t": 4.945,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 5.345,
+   "tipo": "horn",
+   "args": [
+    0.3,
+    0.2,
+    0.5
+   ]
+  },
+  {
+   "t": 5.945,
+   "tipo": "passby",
+   "args": [
+    1.4,
+    140,
+    90,
+    -1,
+    0.7
+   ]
+  },
+  {
+   "t": 6.147,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 7.047,
+   "tipo": "whistle",
+   "args": []
+  },
+  {
+   "t": 7.647,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 7.847,
+   "tipo": "passby",
+   "args": [
+    1.4,
+    150,
+    95,
+    1,
+    0.7
+   ]
+  },
+  {
+   "t": 8.684,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 9.184,
+   "tipo": "horn",
+   "args": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  {
+   "t": 9.884,
+   "tipo": "whistle",
+   "args": []
+  },
+  {
+   "t": 10.983999999999998,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 10.984,
+   "tipo": "engine",
+   "args": [
+    2.3
+   ]
+  },
+  {
+   "t": 11.992,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 12.292,
+   "tipo": "passby",
+   "args": [
+    1.5,
+    150,
+    95,
+    1,
+    0.8
+   ]
+  },
+  {
+   "t": 14.592,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 14.592,
+   "tipo": "boom",
+   "args": []
+  },
+  {
+   "t": 14.692,
+   "tipo": "clicks",
+   "args": [
+    7
+   ]
+  },
+  {
+   "t": 16.142,
+   "tipo": "ding",
+   "args": [
+    1568,
+    0.35
+   ]
+  },
+  {
+   "t": 16.791,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 16.991,
+   "tipo": "passby",
+   "args": [
+    1.4,
+    140,
+    90,
+    -1,
+    0.7
+   ]
+  },
+  {
+   "t": 18.306,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 18.906,
+   "tipo": "murmur",
+   "args": [
+    1.2
+   ]
+  },
+  {
+   "t": 20.206,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 20.206,
+   "tipo": "engine",
+   "args": [
+    1.9
+   ]
+  },
+  {
+   "t": 21.597,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 21.597,
+   "tipo": "clicks",
+   "args": [
+    5
+   ]
+  },
+  {
+   "t": 21.897,
+   "tipo": "ding",
+   "args": [
+    1568,
+    0.3
+   ]
+  },
+  {
+   "t": 22.547,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 22.547,
+   "tipo": "clicks",
+   "args": [
+    5
+   ]
+  },
+  {
+   "t": 22.847,
+   "tipo": "ding",
+   "args": [
+    1760,
+    0.3
+   ]
+  },
+  {
+   "t": 23.497,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 23.497,
+   "tipo": "clicks",
+   "args": [
+    6
+   ]
+  },
+  {
+   "t": 23.797,
+   "tipo": "ding",
+   "args": [
+    1976,
+    0.3
+   ]
+  },
+  {
+   "t": 24.713,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 24.713,
+   "tipo": "clicks",
+   "args": [
+    8
+   ]
+  },
+  {
+   "t": 25.113,
+   "tipo": "ding",
+   "args": [
+    1568,
+    0.4
+   ]
+  },
+  {
+   "t": 25.213,
+   "tipo": "applause",
+   "args": [
+    1.7
+   ]
+  },
+  {
+   "t": 26.79,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 26.99,
+   "tipo": "passby",
+   "args": [
+    1.6,
+    150,
+    95,
+    1,
+    0.8
+   ]
+  },
+  {
+   "t": 27.79,
+   "tipo": "passby",
+   "args": [
+    1.4,
+    130,
+    85,
+    -1,
+    0.7
+   ]
+  },
+  {
+   "t": 28.59,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 28.79,
+   "tipo": "screech",
+   "args": [
+    0.9
+   ]
+  },
+  {
+   "t": 29.89,
+   "tipo": "ding",
+   "args": [
+    1318,
+    0.3
+   ]
+  }
+ ],
+ "planos": [
+  {
+   "t": 0.0,
+   "nome": "aerea"
+  },
+  {
+   "t": 2.745,
+   "nome": "acidente"
+  },
+  {
+   "t": 4.945,
+   "nome": "indiferentes"
+  },
+  {
+   "t": 6.147,
+   "nome": "chefe_revela"
+  },
+  {
+   "t": 7.647,
+   "nome": "chefe_close"
+  },
+  {
+   "t": 8.684,
+   "nome": "placas_pare"
+  },
+  {
+   "t": 10.983999999999998,
+   "nome": "motorista_ri"
+  },
+  {
+   "t": 11.992,
+   "nome": "placa_revela"
+  },
+  {
+   "t": 14.592,
+   "nome": "placa_chefe"
+  },
+  {
+   "t": 16.791,
+   "nome": "pedestres_passam"
+  },
+  {
+   "t": 18.306,
+   "nome": "todos_olham"
+  },
+  {
+   "t": 20.206,
+   "nome": "motorista_cuidado"
+  },
+  {
+   "t": 21.597,
+   "nome": "placa_1"
+  },
+  {
+   "t": 22.547,
+   "nome": "placa_2"
+  },
+  {
+   "t": 23.497,
+   "nome": "placa_10"
+  },
+  {
+   "t": 24.713,
+   "nome": "placa_30"
+  },
+  {
+   "t": 26.79,
+   "nome": "aerea_ordem"
+  },
+  {
+   "t": 28.59,
+   "nome": "chefe_final"
+  }
+ ]
+}
