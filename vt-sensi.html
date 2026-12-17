@@ -8,197 +8,265 @@
 <style>
 :root{--bg:#05070b;--panel:#0d121b;--panel2:#131a27;--line:#1f2a3d;--blue:#1e7bff;--blue2:#5aa2ff;--text:#fff;--muted:#8a97ad}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(900px 400px at 50% -100px,#0c2a5c55,transparent),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100dvh}
-button,select{font:inherit}button{cursor:pointer}
-.app{max-width:560px;margin:0 auto;padding:18px 16px 48px}
-.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(145deg,#1e7bff,#0a3f99);display:grid;place-items:center;font-weight:900;font-size:22px;letter-spacing:-1px;box-shadow:0 0 24px #1e7bff55}
-h1{margin:0;font-size:26px;letter-spacing:1px;font-weight:900}h1 span{color:var(--blue2)}
-.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
-label{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
-label:first-child{margin-top:0}
-select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{flex:1 1 0;min-width:80px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 8px;text-align:center;font-size:14px}
-.opt.on{background:var(--blue);border-color:var(--blue2);font-weight:700}
-.primary{width:100%;margin-top:18px;background:linear-gradient(90deg,#1e7bff,#0a56d6);border:0;color:#fff;font-weight:800;letter-spacing:.5px;border-radius:14px;padding:15px;font-size:16px}
-.res{display:none}.res.show{display:block}
-.title{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:800}
-.title small{color:var(--muted);font-weight:400}
-.s{margin:12px 0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+.app{max-width:620px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:radial-gradient(500px 120px at 20% -40px,#0c2a5c88,transparent),#070b12}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#1e7bff,#0a3f99);display:grid;place-items:center;font-weight:900;font-size:18px;letter-spacing:-1px;box-shadow:0 0 18px #1e7bff55}
+h1{margin:0;font-size:20px;letter-spacing:1px;font-weight:900}h1 span{color:var(--blue2)}
+header small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.tabs{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:7px 14px;font-size:13px}
+.tab.on{background:var(--blue);border-color:var(--blue2);color:#fff;font-weight:700}
+.tab.new{border-style:dashed;color:var(--blue2)}
+#msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+.m.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.m.me{align-self:flex-end;background:var(--blue);border-bottom-right-radius:5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:96%}
+.chip{background:transparent;border:1px solid var(--blue2);color:var(--blue2);border-radius:99px;padding:8px 14px;font-size:14px}
+.chip:active{background:var(--blue);color:#fff}
+.res{align-self:stretch;max-width:100%;background:var(--panel);border:1px solid var(--blue);border-radius:18px;padding:16px;box-shadow:0 0 24px #1e7bff22}
+.res .title{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.res .title small{color:var(--muted);font-weight:400}
+.s{margin:11px 0}
 .s .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
 .s .top b{color:var(--blue2);font-size:17px;font-variant-numeric:tabular-nums}
 .bar{height:8px;background:#070b12;border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#1e7bff,#7fb7ff);border-radius:99px;transition:width .4s}
-.fire{display:flex;gap:12px;align-items:center;margin-top:16px;padding:14px;border:1px solid var(--blue);border-radius:16px;background:linear-gradient(145deg,#0a1a38,#070d1a)}
-.fire .btn{flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fb7ff,#1e7bff 60%,#0a3f99);box-shadow:0 0 18px #1e7bff88;display:grid;place-items:center;font-size:11px;font-weight:800}
-.fire .info b{font-size:22px;color:var(--blue2)}.fire .info div{color:var(--muted);font-size:13px;margin-top:2px}
-.row{display:flex;gap:8px;margin-top:14px}
-.ghost{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px}
-.tips{padding-left:18px;margin:14px 0 0}.tips li{margin:6px 0;color:var(--muted);font-size:14px}
-.note{color:var(--muted);font-size:12px;line-height:1.45;margin-top:12px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--blue);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;transition:transform .25s}
-.toast.show{transform:translateX(-50%) translateY(0)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1e7bff,#7fb7ff);border-radius:99px}
+.fire{display:flex;gap:14px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#0a1a38,#070d1a)}
+.fire .btn{flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fb7ff,#1e7bff 60%,#0a3f99);box-shadow:0 0 18px #1e7bff88;display:grid;place-items:center;font-size:10px;font-weight:800}
+.fire b{font-size:20px;color:var(--blue2)}.fire div div{color:var(--muted);font-size:13px;margin-top:2px}
+.rbtns{display:flex;gap:8px;margin-top:12px}
+.rbtns button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px;font-size:14px}
+.note{color:var(--muted);font-size:12px;line-height:1.4;margin-top:10px}
+form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#070b12}
+input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:99px;color:var(--text);padding:12px 16px;font-size:16px;outline:none}
+input:focus{border-color:var(--blue2)}
+form button{width:48px;height:48px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:20px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);opacity:0;pointer-events:none;background:var(--blue);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;transition:opacity .25s}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="brand"><div class="logo">VT</div><h1>VT <span>SENSI</span></h1></div>
-  <p class="sub">Sensibilidade + tamanho do botão de tiro para qualquer celular.</p>
-
-  <div class="card">
-    <label for="brand">Marca do celular</label>
-    <select id="brand">
-      <option value="samsung">Samsung (Galaxy A, M, S)</option>
-      <option value="motorola">Motorola (Moto G, Edge)</option>
-      <option value="xiaomi">Xiaomi / Redmi / POCO</option>
-      <option value="iphone">iPhone (Apple)</option>
-      <option value="realme">Realme / Oppo / OnePlus</option>
-      <option value="vivo">Vivo / iQOO</option>
-      <option value="infinix">Infinix / Tecno / Itel</option>
-      <option value="asus">Asus ROG / Lenovo Legion / RedMagic</option>
-      <option value="lg">LG / Sony / Nokia / Huawei / Honor</option>
-      <option value="other">Outra marca</option>
-    </select>
-
-    <label>Categoria do aparelho</label>
-    <div class="opts" data-key="tier">
-      <button class="opt" data-v="low">Básico</button>
-      <button class="opt on" data-v="mid">Intermediário</button>
-      <button class="opt" data-v="high">Top de linha</button>
-    </div>
-
-    <label>Tamanho da tela</label>
-    <div class="opts" data-key="screen">
-      <button class="opt" data-v="s">Pequena<br><small>até 6.3"</small></button>
-      <button class="opt on" data-v="m">Média<br><small>6.4–6.6"</small></button>
-      <button class="opt" data-v="l">Grande<br><small>6.7"+</small></button>
-      <button class="opt" data-v="t">Tablet</button>
-    </div>
-
-    <label>Taxa de atualização</label>
-    <div class="opts" data-key="hz">
-      <button class="opt" data-v="60">60 Hz</button>
-      <button class="opt on" data-v="90">90 Hz</button>
-      <button class="opt" data-v="120">120 Hz+</button>
-    </div>
-
-    <label>Estilo de jogo</label>
-    <div class="opts" data-key="style">
-      <button class="opt" data-v="rush">⚡ Rush</button>
-      <button class="opt on" data-v="bal">⚖️ Equilibrado</button>
-      <button class="opt" data-v="snip">🎯 Preciso</button>
-    </div>
-
-    <label>Dedos usados</label>
-    <div class="opts" data-key="fingers">
-      <button class="opt" data-v="2">2 dedos</button>
-      <button class="opt on" data-v="3">3 dedos</button>
-      <button class="opt" data-v="4">4 dedos</button>
-    </div>
-
-    <button class="primary" id="gen">GERAR MINHA SENSI</button>
-  </div>
-
-  <div class="card res" id="res">
-    <div class="title"><span>Sua sensi</span><small id="who"></small></div>
-    <div id="list"></div>
-    <div class="fire">
-      <div class="btn" id="firebtn">TIRO</div>
-      <div class="info"><b id="fsize"></b><div id="frange"></div><div id="fextra"></div></div>
-    </div>
-    <div class="row">
-      <button class="ghost" id="again">🎲 Outra variação</button>
-      <button class="ghost" id="copy">📋 Copiar</button>
-    </div>
-    <ul class="tips" id="tips"></ul>
-    <p class="note">Valores na escala 0–200 do Free Fire. São um ponto de partida calculado por regras (marca, tela, taxa de atualização, estilo e dedos), não números oficiais da Garena. Teste no Campo de Treinamento e ajuste de 2 em 2 pontos. Não mexa no DPI do sistema: ele só muda o tamanho da interface.</p>
-  </div>
+  <header><div class="logo">VT</div><div><h1>VT <span>SENSI</span></h1><small>Um chat para cada celular</small></div></header>
+  <div class="tabs" id="tabs"></div>
+  <div id="msgs"></div>
+  <form id="f" autocomplete="off"><input id="inp" placeholder="Ex.: Galaxy A54, Redmi Note 13, iPhone 13…" enterkeyhint="send"><button aria-label="Enviar">➤</button></form>
 </div>
 <div class="toast" id="toast">Copiado!</div>
 
 <script>
-const st={brand:'samsung',tier:'mid',screen:'m',hz:'90',style:'bal',fingers:'3'};
 const $=s=>document.querySelector(s);
-let variation=0,last=null;
+const BR={samsung:'Samsung',motorola:'Motorola',xiaomi:'Xiaomi / Redmi / POCO',iphone:'iPhone',realme:'Realme / Oppo',vivo:'Vivo',infinix:'Infinix / Tecno',asus:'Gamer (ROG / RedMagic)',other:'Outra marca'};
+const BRAND_ADJ={samsung:0,motorola:2,xiaomi:0,iphone:-3,realme:1,vivo:1,infinix:3,asus:-5,other:2};
+const BRAND_RX=[['samsung',/samsung|galaxy/],['motorola',/motorola|moto|edge/],['xiaomi',/xiaomi|redmi|poco/],['iphone',/iphone|apple|ipad/],['realme',/realme|oppo|oneplus/],['vivo',/vivo|iqoo/],['infinix',/infinix|tecno|itel/],['asus',/asus|rog|legion|redmagic|gamer/]];
 
-document.querySelectorAll('.opts').forEach(g=>g.addEventListener('click',e=>{
-  const b=e.target.closest('.opt');if(!b)return;
-  g.querySelectorAll('.opt').forEach(o=>o.classList.remove('on'));
-  b.classList.add('on');st[g.dataset.key]=b.dataset.v;
-}));
-$('#brand').onchange=e=>st.brand=e.target.value;
+// banco de modelos: [chaves sem espaço, nome, marca, categoria, polegadas, Hz]
+const DB=[];const M=(k,n,b,t,i,h)=>DB.push({keys:k,name:n,brand:b,tier:t,inches:i,hz:h});
+// Samsung
+M(['galaxya04','a04'],'Galaxy A04','samsung','low',6.5,60);M(['galaxya05','a05'],'Galaxy A05','samsung','low',6.7,60);
+M(['galaxya14','a14'],'Galaxy A14','samsung','low',6.6,90);M(['galaxya15','a15'],'Galaxy A15','samsung','mid',6.5,90);
+M(['galaxya25','a25'],'Galaxy A25','samsung','mid',6.5,120);M(['galaxya34','a34'],'Galaxy A34','samsung','mid',6.6,120);
+M(['galaxya35','a35'],'Galaxy A35','samsung','mid',6.6,120);M(['galaxya54','a54'],'Galaxy A54','samsung','mid',6.4,120);
+M(['galaxya55','a55'],'Galaxy A55','samsung','mid',6.6,120);M(['galaxym14','m14'],'Galaxy M14','samsung','low',6.6,90);
+M(['galaxym34','m34'],'Galaxy M34','samsung','mid',6.5,120);M(['galaxys21fe','s21fe'],'Galaxy S21 FE','samsung','high',6.4,120);
+M(['galaxys22','s22'],'Galaxy S22','samsung','high',6.1,120);M(['galaxys23','s23'],'Galaxy S23','samsung','high',6.1,120);
+M(['galaxys24ultra','s24ultra'],'Galaxy S24 Ultra','samsung','high',6.8,120);M(['galaxys24','s24'],'Galaxy S24','samsung','high',6.2,120);
+M(['galaxys25ultra','s25ultra'],'Galaxy S25 Ultra','samsung','high',6.9,120);M(['galaxys25','s25'],'Galaxy S25','samsung','high',6.2,120);
+// Motorola
+M(['motoe13','e13'],'Moto E13','motorola','low',6.5,60);M(['motog04','g04'],'Moto G04','motorola','low',6.6,90);
+M(['motog14','g14'],'Moto G14','motorola','low',6.5,60);M(['motog24','g24'],'Moto G24','motorola','low',6.6,90);
+M(['motog32','g32'],'Moto G32','motorola','low',6.5,90);M(['motog34','g34'],'Moto G34','motorola','mid',6.5,120);
+M(['motog54','g54'],'Moto G54','motorola','mid',6.5,120);M(['motog84','g84'],'Moto G84','motorola','mid',6.5,120);
+M(['motoedge40','edge40'],'Moto Edge 40','motorola','high',6.55,144);M(['motoedge50','edge50'],'Moto Edge 50','motorola','high',6.7,120);
+// Xiaomi
+M(['redmi12c','12c'],'Redmi 12C','xiaomi','low',6.7,60);M(['redmi13c','13c'],'Redmi 13C','xiaomi','low',6.74,90);
+M(['redmi12','redmi12'],'Redmi 12','xiaomi','low',6.79,90);M(['redminote12','note12'],'Redmi Note 12','xiaomi','mid',6.67,120);
+M(['redminote13pro','note13pro'],'Redmi Note 13 Pro','xiaomi','mid',6.67,120);M(['redminote13','note13'],'Redmi Note 13','xiaomi','mid',6.67,120);
+M(['redminote14','note14'],'Redmi Note 14','xiaomi','mid',6.67,120);M(['pococ65','c65'],'POCO C65','xiaomi','low',6.74,90);
+M(['pocox5','x5pro'],'POCO X5','xiaomi','mid',6.67,120);M(['pocox6pro','x6pro'],'POCO X6 Pro','xiaomi','high',6.67,120);
+M(['pocox6','x6'],'POCO X6','xiaomi','mid',6.67,120);M(['pocof5','f5'],'POCO F5','xiaomi','high',6.67,120);
+// iPhone
+M(['iphonese'],'iPhone SE','iphone','low',4.7,60);M(['iphonexr'],'iPhone XR','iphone','low',6.1,60);
+M(['iphone11promax'],'iPhone 11 Pro Max','iphone','mid',6.5,60);M(['iphone11'],'iPhone 11','iphone','mid',6.1,60);
+M(['iphone12promax'],'iPhone 12 Pro Max','iphone','high',6.7,60);M(['iphone12'],'iPhone 12','iphone','mid',6.1,60);
+M(['iphone13promax'],'iPhone 13 Pro Max','iphone','high',6.7,120);M(['iphone13'],'iPhone 13','iphone','high',6.1,60);
+M(['iphone14promax'],'iPhone 14 Pro Max','iphone','high',6.7,120);M(['iphone14'],'iPhone 14','iphone','high',6.1,60);
+M(['iphone15promax'],'iPhone 15 Pro Max','iphone','high',6.7,120);M(['iphone15'],'iPhone 15','iphone','high',6.1,60);
+M(['iphone16promax'],'iPhone 16 Pro Max','iphone','high',6.9,120);M(['iphone16'],'iPhone 16','iphone','high',6.1,60);
+// Realme / Oppo
+M(['realmec55','c55'],'Realme C55','realme','low',6.72,90);M(['realmec67','c67'],'Realme C67','realme','mid',6.72,90);
+M(['realme11','realme11pro'],'Realme 11','realme','mid',6.43,90);M(['realme12'],'Realme 12','realme','mid',6.67,120);
+// Vivo
+M(['vivoy27','y27'],'Vivo Y27','vivo','low',6.64,90);M(['vivoy36','y36'],'Vivo Y36','vivo','mid',6.64,90);M(['vivov29','v29'],'Vivo V29','vivo','high',6.78,120);
+// Infinix / Tecno
+M(['infinixhot30','hot30'],'Infinix Hot 30','infinix','low',6.78,90);M(['infinixhot40','hot40'],'Infinix Hot 40','infinix','low',6.78,120);
+M(['infinixnote30','note30'],'Infinix Note 30','infinix','mid',6.78,120);M(['tecnospark10','spark10'],'Tecno Spark 10','infinix','low',6.6,90);
+// Gamer
+M(['rogphone8','rog8'],'ROG Phone 8','asus','high',6.78,165);M(['rogphone7','rog7'],'ROG Phone 7','asus','high',6.78,165);
+M(['rogphone6','rog6'],'ROG Phone 6','asus','high',6.78,165);M(['redmagic9','redmagic8'],'RedMagic','asus','high',6.8,120);
+DB.sort((a,b)=>Math.max(...b.keys.map(k=>k.length))-Math.max(...a.keys.map(k=>k.length)));
 
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const nospace=s=>s.replace(/[^a-z0-9]/g,'');
+function findModel(ns){for(const m of DB)for(const k of m.keys)if(ns.includes(k))return m;return null}
+function brandOf(n){for(const[b,rx]of BRAND_RX)if(rx.test(n))return b;return null}
+const scr=i=>i>=7.5?'t':i>=6.7?'l':i>=6.4?'m':'s';
+
+// ---------- motor de sensi ----------
 function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,Math.round(n)));
-
-// ajustes por marca: resposta de toque típica (aparelhos gamer = toque rápido, básicos = mais lento)
-const BRAND={samsung:0,motorola:2,xiaomi:0,iphone:-3,realme:1,vivo:1,infinix:3,asus:-5,lg:2,other:2};
-const NAME={samsung:'Samsung',motorola:'Motorola',xiaomi:'Xiaomi',iphone:'iPhone',realme:'Realme/Oppo',vivo:'Vivo',infinix:'Infinix',asus:'Gamer',lg:'Outra marca',other:'Outra marca'};
-
-function generate(){
-  const r=rng(hash(Object.values(st).join('|'))+variation*977);
+function compute(p,variation){
+  const r=rng(hash([p.brand,p.tier,p.screen,p.hz,p.style,p.fingers].join('|'))+variation*977);
   const j=()=>Math.round((r()-.5)*6);
-
-  let g=165;
-  g+={rush:8,bal:0,snip:-10}[st.style];
-  g+={low:-4,mid:0,high:3}[st.tier];
-  g+={s:-5,m:0,l:5,t:8}[st.screen];
-  g+={60:3,90:0,120:-3}[st.hz];
-  g+={2:3,3:0,4:-2}[st.fingers];
-  g+=BRAND[st.brand];
-  g+=j();
-
-  const rows=[
-    ['Geral',clamp(g,60,200)],
-    ['Ponto vermelho',clamp(g+6,60,200)],
-    ['Mira 2x',clamp(g-6,50,200)],
-    ['Mira 4x',clamp(g-22,40,200)],
-    ['Mira AWM',clamp(g-78,20,150)],
-    ['Olhadinha',clamp(g-8,50,200)]
-  ];
-
-  // botão de tiro (%): 2 dedos precisa de botão grande; telas grandes aceitam menor
-  let f=55;
-  f+={2:14,3:0,4:-8}[st.fingers];
-  f+={s:-4,m:0,l:3,t:6}[st.screen];
-  f+={rush:5,bal:0,snip:-3}[st.style];
-  f+=Math.round((r()-.5)*4);
+  let g=165+{rush:8,bal:0,snip:-10}[p.style]+{low:-4,mid:0,high:3}[p.tier]+{s:-5,m:0,l:5,t:8}[p.screen]
+    +{60:3,90:0,120:-3}[p.hz]+{2:3,3:0,4:-2}[p.fingers]+BRAND_ADJ[p.brand]+j();
+  const rows=[['Geral',clamp(g,60,200)],['Ponto vermelho',clamp(g+6,60,200)],['Mira 2x',clamp(g-6,50,200)],
+    ['Mira 4x',clamp(g-22,40,200)],['Mira AWM',clamp(g-78,20,150)],['Olhadinha',clamp(g-8,50,200)]];
+  let f=55+{2:14,3:0,4:-8}[p.fingers]+{s:-4,m:0,l:3,t:6}[p.screen]+{rush:5,bal:0,snip:-3}[p.style]+Math.round((r()-.5)*4);
   f=clamp(f,30,85);
-  const fMin=clamp(f-5,25,85),fMax=clamp(f+5,30,95);
-  const extra=st.fingers==='2'?'Use só 1 botão de tiro.':'Botão de tiro esquerdo: '+clamp(f-8,25,80)+'%';
-
   const tips=[];
-  tips.push(st.style==='rush'?'Rush: se passar do alvo, baixe a Geral em 2 pontos.':st.style==='snip'?'Preciso: se demora a alcançar o inimigo, suba a Geral em 2 pontos.':'Ajuste primeiro a Geral, depois as miras.');
-  if(st.tier==='low')tips.push('Aparelho básico: gráficos suaves e FPS estável valem mais que sensi alta.');
-  if(st.brand==='iphone')tips.push('iPhone: o toque é muito responsivo, então sensi mais baixa costuma ficar melhor.');
-  if(st.hz==='60')tips.push('Tela 60 Hz: o movimento da mira fica menos suave, por isso a sensi sobe um pouco.');
+  tips.push(p.style==='rush'?'Rush: se passar do alvo, baixe a Geral em 2 pontos.':p.style==='snip'?'Preciso: se demora a alcançar o inimigo, suba a Geral em 2 pontos.':'Ajuste primeiro a Geral e depois as miras.');
+  if(p.tier==='low')tips.push('Aparelho básico: gráficos suaves e FPS estável valem mais que sensi alta.');
+  if(p.brand==='iphone')tips.push('iPhone: o toque é muito responsivo, então sensi mais baixa costuma ficar melhor.');
+  if(p.hz==='60')tips.push('Tela 60 Hz: a mira fica menos suave, por isso a sensi sobe um pouco.');
   tips.push('Teste no Campo de Treinamento: 10 puxadas iguais e veja onde a mira para.');
-
-  last={rows,f,fMin,fMax,extra,tips};
-  render();
+  return {rows,f,fMin:clamp(f-5,25,85),fMax:clamp(f+5,30,95),left:p.fingers==='2'?null:clamp(f-8,25,80),tips,
+    who:(p.model||BR[p.brand])+' · '+({low:'Básico',mid:'Intermediário',high:'Top'}[p.tier])};
 }
+function resText(res){return 'VT SENSI — '+res.who+'\n'+res.rows.map(([n,v])=>`${n}: ${v}`).join('\n')+`\nBotão de tiro: ${res.f}% (${res.fMin}–${res.fMax}%)`+(res.left?`\nBotão de tiro esquerdo: ${res.left}%`:'')}
 
-function render(){
-  $('#who').textContent=NAME[st.brand]+' · '+{low:'Básico',mid:'Intermediário',high:'Top'}[st.tier];
-  $('#list').innerHTML=last.rows.map(([n,v])=>`<div class="s"><div class="top"><span>${n}</span><b>${v}</b></div><div class="bar"><i style="width:${Math.min(100,v/2)}%"></i></div></div>`).join('');
-  $('#fsize').textContent='Botão de tiro: '+last.f+'%';
-  $('#frange').textContent='Faixa de teste: '+last.fMin+'–'+last.fMax+'%';
-  $('#fextra').textContent=last.extra;
-  const d=Math.round(38+last.f*0.5);$('#firebtn').style.width=$('#firebtn').style.height=d+'px';
-  $('#tips').innerHTML=last.tips.map(t=>`<li>${t}</li>`).join('');
-  $('#res').classList.add('show');
-  $('#res').scrollIntoView({behavior:'smooth',block:'start'});
-}
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1600)}
-$('#gen').onclick=()=>{variation=0;generate()};
-$('#again').onclick=()=>{variation++;generate()};
-$('#copy').onclick=async()=>{
-  const t='VT SENSI — Free Fire\n'+last.rows.map(([n,v])=>`${n}: ${v}`).join('\n')+`\nBotão de tiro: ${last.f}% (${last.fMin}–${last.fMax}%)\n${last.extra}`;
-  try{await navigator.clipboard.writeText(t);toast('Copiado!')}catch{toast('Não foi possível copiar')}
+// ---------- chats ----------
+let S;try{S=JSON.parse(localStorage.getItem('vtsensi'))}catch{}
+if(!S||!S.chats||!S.chats.length)S={chats:[],active:null};
+const save=()=>{try{localStorage.setItem('vtsensi',JSON.stringify(S))}catch{}};
+const cur=()=>S.chats.find(c=>c.id===S.active);
+const QUESTIONS={
+  brand:['Qual a marca do seu celular?',Object.values(BR)],
+  tier:['Seu aparelho é básico, intermediário ou top de linha?',['Básico','Intermediário','Top de linha']],
+  screen:['Qual o tamanho da tela? (escolha ou digite em polegadas, ex.: 6.7)',['Pequena (até 6.3")','Média (6.4–6.6")','Grande (6.7"+)','Tablet']],
+  hz:['Qual a taxa de atualização da tela?',['60 Hz','90 Hz','120 Hz ou mais']],
+  style:['Qual o seu estilo de jogo?',['⚡ Rush','⚖️ Equilibrado','🎯 Preciso']],
+  fingers:['Quantos dedos você usa pra jogar?',['2 dedos','3 dedos','4 dedos']]
 };
+const ORDER=['brand','tier','screen','hz','style','fingers'];
+function newChat(){
+  const c={id:Date.now()+Math.random(),title:'Novo chat',p:{},step:'device',variation:0,msgs:[]};
+  c.msgs.push({r:'bot',t:'Fala! Eu sou o VT SENSI 🎯\nMe diz o modelo do seu celular e eu monto a sua sensi com o tamanho do botão de tiro.',chips:['Galaxy A54','Redmi Note 13','iPhone 13','Moto G84','Outro celular']});
+  S.chats.push(c);S.active=c.id;save();return c;
+}
+const bot=(c,t,chips)=>c.msgs.push({r:'bot',t,chips});
+
+function extract(c,n,ns){
+  const p=c.p,step=c.step;
+  const m=findModel(ns);
+  if(m){Object.assign(p,{brand:m.brand,tier:m.tier,screen:scr(m.inches),hz:String(m.hz>=120?120:m.hz),model:m.name});c.title=m.name;c.known=true;return}
+  const b=brandOf(n);
+  if(b&&b!==p.brand){p.brand=b;delete p.model;if(c.title==='Novo chat')c.title=BR[b]}
+  if(step==='brand'&&!p.brand&&/outra|outro|other|nao sei/.test(n)){p.brand='other';c.title='Outra marca'}
+  if(/basico|fraco|entrada/.test(n)||(step==='tier'&&/simples/.test(n)))p.tier='low';
+  else if(/intermediari|^media?$|\bmedio\b/.test(n)&&(step==='tier'||/intermediari/.test(n)))p.tier='mid';
+  else if(/top de linha|topo|flagship|premium|^top$/.test(n))p.tier='high';
+  const hz=n.match(/(\d{2,3})\s*hz/)||(step==='hz'?n.match(/\b(60|90|120|144|165)\b/):null);
+  if(hz)p.hz=+hz[1]>=120?'120':+hz[1]>=90?'90':'60';
+  const inch=n.match(/\b(\d{1,2})[.,](\d{1,2})\b/);
+  if(/tablet|ipad/.test(n))p.screen='t';
+  else if(inch&&+inch[1]>=4&&+inch[1]<=13)p.screen=scr(parseFloat(inch[1]+'.'+inch[2]));
+  else if(step==='screen'){if(/peque/.test(n))p.screen='s';else if(/med/.test(n))p.screen='m';else if(/grand/.test(n))p.screen='l'}
+  if(/rush|rusher|rushador/.test(n))p.style='rush';
+  else if(/preciso|sniper|awm/.test(n))p.style='snip';
+  else if(/equilibrad/.test(n))p.style='bal';
+  const f=n.match(/\b([234])\s*dedos?\b/)||(step==='fingers'?n.match(/\b([234])\b/):null);
+  if(f)p.fingers=f[1];
+}
+function ack(c){
+  const p=c.p;
+  if(c.known&&c.step==='device')return `Achei o ${p.model} ✅ (tela ${({s:'pequena',m:'média',l:'grande',t:'de tablet'})[p.screen]}, ${p.hz} Hz).`;
+  if(c.step==='device'&&p.brand)return `Não tenho esse modelo exato na lista, então vou montar pela marca ${BR[p.brand]}.`;
+  return null;
+}
+function next(c,pre){
+  const miss=ORDER.find(k=>!c.p[k]);
+  if(!miss){
+    c.step='done';
+    const res=compute(c.p,c.variation);
+    bot(c,(pre?pre+'\n':'')+'Sensi pronta! Cola isso no jogo e testa no treino 👇');
+    c.msgs.push({r:'bot',res});
+    bot(c,'Quer ajustar algo? Diga "4 dedos", "rush"… ou peça outra variação. Para outro celular, é só digitar o modelo: abro um novo chat.',['🎲 Outra variação']);
+    return;
+  }
+  c.step=miss;
+  bot(c,(pre?pre+'\n':'')+QUESTIONS[miss][0],QUESTIONS[miss][1]);
+}
+function handle(c,text){
+  const n=norm(text),ns=nospace(n);
+  if(c.step==='done'){
+    const m=findModel(ns),b=brandOf(n);
+    if((m&&m.name!==c.p.model)||(!m&&b&&b!==c.p.brand)){const nc=newChat();handle(nc,text);return}
+  }
+  c.msgs.push({r:'me',t:text});
+  const before=JSON.stringify(c.p);
+  const wasDone=c.step==='done';
+  if(wasDone&&/variac|outra|nova sensi|mais uma/.test(n)){c.variation++;next(c);return}
+  extract(c,n,ns);
+  if(wasDone){
+    if(JSON.stringify(c.p)===before){bot(c,'Não entendi 😅 Você pode mudar o estilo (rush, equilibrado, preciso), os dedos (2, 3 ou 4) ou pedir outra variação.',['🎲 Outra variação']);return}
+    c.variation=0;next(c,'Ajustado!');return;
+  }
+  if(c.step==='device'&&!c.p.brand&&!c.known){
+    c.step='brand';bot(c,'Não reconheci esse celular 🤔 Qual é a marca dele?',QUESTIONS.brand[1]);return;
+  }
+  if(JSON.stringify(c.p)===before&&c.step!=='device'){bot(c,'Não entendi essa 😅 Escolha uma das opções ou digite de outro jeito.',QUESTIONS[c.step][1]);return}
+  next(c,ack(c));
+}
+
+// ---------- tela ----------
+function esc(s){return s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
+function resHTML(res){
+  const d=Math.round(38+res.f*0.5);
+  return `<div class="title"><span>Sua sensi</span><small>${esc(res.who)}</small></div>`+
+  res.rows.map(([n,v])=>`<div class="s"><div class="top"><span>${n}</span><b>${v}</b></div><div class="bar"><i style="width:${Math.min(100,v/2)}%"></i></div></div>`).join('')+
+  `<div class="fire"><div class="btn" style="width:${d}px;height:${d}px">TIRO</div><div><b>Botão de tiro: ${res.f}%</b><div>Faixa de teste: ${res.fMin}–${res.fMax}%</div>${res.left?`<div>Botão de tiro esquerdo: ${res.left}%</div>`:'<div>Use só 1 botão de tiro.</div>'}</div></div>`+
+  `<div class="rbtns"><button data-copy>📋 Copiar</button></div>`+
+  `<ul style="padding-left:18px;margin:12px 0 0;color:var(--muted);font-size:14px">${res.tips.map(t=>`<li style="margin:5px 0">${esc(t)}</li>`).join('')}</ul>`+
+  `<div class="note">Escala 0–200 do Free Fire. É um ponto de partida calculado por regras, não um número oficial da Garena. Ajuste de 2 em 2 pontos no Campo de Treinamento. Não mexa no DPI do sistema: ele só muda o tamanho da interface.</div>`;
+}
+function render(){
+  const c=cur();
+  $('#tabs').innerHTML=S.chats.map(x=>`<button class="tab${x.id===S.active?' on':''}" data-id="${x.id}">${esc(x.title)}</button>`).join('')+'<button class="tab new" data-new>＋ Novo celular</button>';
+  const last=c.msgs.length-1;
+  $('#msgs').innerHTML=c.msgs.map((m,i)=>{
+    if(m.res)return `<div class="res" data-i="${i}">${resHTML(m.res)}</div>`;
+    let h=`<div class="m ${m.r}">${esc(m.t)}</div>`;
+    if(m.chips&&i===last)h+=`<div class="chips">${m.chips.map(t=>`<button class="chip">${esc(t)}</button>`).join('')}</div>`;
+    return h;
+  }).join('');
+  const box=$('#msgs');box.scrollTop=box.scrollHeight;
+  save();
+}
+function send(text){text=text.trim();if(!text)return;handle(cur(),text);render()}
+$('#f').onsubmit=e=>{e.preventDefault();const i=$('#inp');send(i.value);i.value=''};
+$('#msgs').onclick=async e=>{
+  const ch=e.target.closest('.chip');if(ch){send(ch.textContent);return}
+  if(e.target.closest('[data-copy]')){
+    const i=+e.target.closest('.res').dataset.i;
+    const t=$('#toast');
+    try{await navigator.clipboard.writeText(resText(cur().msgs[i].res));t.textContent='Copiado!'}catch{t.textContent='Não foi possível copiar'}
+    t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);
+  }
+};
+$('#tabs').onclick=e=>{
+  const t=e.target.closest('.tab');if(!t)return;
+  if(t.dataset.new!==undefined)newChat();else S.active=+t.dataset.id;
+  render();
+};
+if(!S.chats.length)newChat();else if(!cur())S.active=S.chats[0].id;
+render();
 </script>
 </body>
 </html>
