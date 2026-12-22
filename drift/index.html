@@ -26,8 +26,25 @@ button{font:inherit;color:#fff;cursor:pointer}
 #phases .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .ph{border:1px solid var(--l);border-radius:14px;padding:12px;text-align:left;font-weight:800;min-height:92px}
 .ph small{display:block;font-weight:500;opacity:.85;margin-top:4px}
-#garage .spacer{flex:1;min-height:120px}
-#garage .panel{max-height:52%}
+#garage{padding:6px;gap:6px}#garage .btn{padding:9px 14px}.btn.red{background:#c9251f;border:0}
+#cat{display:flex;gap:8px}#cat b{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:#0008;border:2px solid #fff3;opacity:.5}
+#cat b.on{opacity:1;border-color:#ffd23c}#cat .kB{background:#1746c9}#cat .kA{background:#1899a8}#cat .kS{background:#7a1fb8}
+#cars{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;flex:none}
+.card{flex:none;width:104px;padding:0;border:3px solid #0000;border-radius:8px;overflow:hidden;background:#dfe3e8}.card.on{border-color:#ff2d75}
+.card img{display:block;width:100%;height:54px;object-fit:cover}.card span{display:block;background:#10151f;font-size:11px;font-weight:800;padding:2px;color:#ffd23c}
+#mid{flex:1;display:flex;gap:8px;min-height:0}#stage{flex:1;touch-action:none}
+.side{width:164px;background:var(--p);border:1px solid var(--l);border-radius:12px;padding:8px;overflow-y:auto;touch-action:pan-y;align-self:flex-start;max-height:100%}
+.side h4{margin:0 0 6px;font-size:13px;font-style:italic}.side h4 em{background:#1746c9;border-radius:4px;padding:0 6px;float:right}
+.stat{display:flex;gap:6px;align-items:flex-end;margin-top:5px}.stat>div{flex:1;font-size:11px}
+.stat i{display:block;height:7px;background:#fff2;border-radius:4px;overflow:hidden}.stat u{display:block;height:100%;background:linear-gradient(90deg,#ff9a1e,#ffd23c)}
+.stat button{font-size:10px;font-weight:800;background:#12366e;border:1px solid var(--blue);border-radius:7px;padding:4px 5px;min-width:54px}.stat button:disabled{opacity:.4}
+.tire{width:62px;height:62px;margin:0 auto 6px;border-radius:50%;background:repeating-conic-gradient(#d6dbe2 0 12deg,#666c76 12deg 36deg);border:12px solid #111317;box-shadow:0 0 0 2px #333}
+.grade{font-size:12px;font-weight:800;color:#ffd23c;text-align:center;margin-bottom:6px}.grade.good{color:#6dff9c}.side .btn{width:100%;font-size:12px}
+#bottom{display:flex;gap:8px}#bottom .btn{flex:1;font-size:14px}
+#drawer{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;width:min(520px,96%);max-height:56%;z-index:2}
+@media(orientation:portrait){#mid{flex-wrap:wrap;align-content:flex-end}#stage{order:-1;flex:none;width:100%;height:46%}.side{width:calc(50% - 4px);max-height:54%}#bottom .btn{padding:9px 4px;font-size:12px}}
+#gauge{position:absolute;right:140px;top:10px;width:120px;height:120px}#tach{display:none!important}
+@media(orientation:portrait){#gauge{right:10px;top:138px;width:104px;height:104px}}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs .btn{flex:1;padding:9px 4px;font-size:14px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--l);padding:9px 2px}
 .item small{display:block;color:var(--m);font-size:12px}
@@ -75,7 +92,7 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
     <button class="btn" data-go="garage">🔧 GARAGEM</button>
     <button class="btn" id="openset">⚙️ Configurações</button>
     <button class="btn" id="help">❔ Como jogar</button>
-    <div class="panel" id="helptxt" hidden>O carro acelera sozinho. Vire com as setinhas ◀ ▶ ou com o volante (escolha em ⚙️ Configurações), segure <b>DRIFT</b> na curva para derrapar e ganhar dinheiro extra, <b>NITRO</b> para disparar e <b>FREIO</b> para reduzir. O botão 📷 troca entre a câmera atrás do carro e a primeira pessoa. No teclado: setas, espaço (drift), Shift (nitro), C (câmera). Chegue entre os 3 primeiros para liberar a próxima fase. Deitar o celular dá uma visão melhor.</div>
+    <div class="panel" id="helptxt" hidden>O carro acelera sozinho. Vire com as setinhas ◀ ▶ ou com o volante (escolha em ⚙️ Configurações), segure <b>DRIFT</b> na curva para derrapar e ganhar dinheiro extra, <b>NITRO</b> para disparar e <b>FREIO</b> para reduzir. Na garagem, arraste o carro para girar e use ▲ para melhorar motor, aceleração, manuseio e nitro. O botão 📷 troca entre a câmera atrás do carro e a primeira pessoa. No teclado: setas, espaço (drift), Shift (nitro), C (câmera). Chegue entre os 3 primeiros para liberar a próxima fase. Deitar o celular dá uma visão melhor.</div>
   </div>
 </div>
 
@@ -85,10 +102,12 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
 </div>
 
 <div class="screen" id="garage">
-  <div class="top"><button class="btn" data-go="menu">← Voltar</button><div class="money"></div></div>
-  <div class="spacer"></div>
-  <div class="panel">
-    <div class="tabs"><button class="btn on" data-tab="cars">Carros</button><button class="btn" data-tab="paint">Pintura</button><button class="btn" data-tab="acc">Acessórios</button></div>
+  <div class="top"><button class="btn red" data-go="menu">◀</button><div id="cat"></div><div class="money"></div></div>
+  <div id="cars"></div>
+  <div id="mid"><div class="side" id="tirebox"></div><div id="stage"></div><div class="side" id="statbox"></div></div>
+  <div id="bottom"><button class="btn" id="custo">🎨 PERSONALIZAR</button><button class="btn" id="buy"></button><button class="btn go" data-go="phases">CORRIDA ▶</button></div>
+  <div id="drawer" class="panel" hidden>
+    <div class="tabs"><button class="btn on" data-tab="paint">Pintura</button><button class="btn" data-tab="acc">Acessórios</button><button class="btn" id="closed">✕ Fechar</button></div>
     <div id="shop"></div>
   </div>
 </div>
@@ -122,12 +141,14 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
   <div id="info"></div><canvas id="mini" width="240" height="240"></canvas><div id="drift"></div><div id="center"></div>
   <button class="btn" id="quit">Sair</button><button class="btn" id="cam">📷 Câmera</button><button class="btn" id="pause">⚙️</button>
   <div id="tach"><b id="gear">1</b><div><i id="rpm"></i></div></div>
+  <canvas id="gauge" width="240" height="240"></canvas>
   <div id="swheel" class="pad" aria-label="volante"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="42" fill="none" stroke="#14161c" stroke-width="13"/><circle cx="50" cy="50" r="48.5" fill="none" stroke="#fff6" stroke-width="1.5"/><path d="M10 50H38M62 50H90M50 62V90" stroke="#c9d1de" stroke-width="7"/><circle cx="50" cy="50" r="13" fill="#1e7bff" stroke="#fff" stroke-width="2"/><rect x="46" y="2" width="8" height="12" fill="#ff8a1e"/></svg></div><div class="pad" id="gu">▲</div><div class="pad" id="gd">▼</div>
   <div class="pad" id="bl">◀</div><div class="pad" id="br">▶</div><div class="pad" id="bn">NITRO</div><div class="pad" id="bd">DRIFT</div><div class="pad" id="bb">FREIO</div>
 </div>
 
 <script src="three.min.js"></script>
 <script src="game.js"></script>
+<script src="pro.js"></script>
 <script src="settings.js"></script>
 </body>
 </html>
