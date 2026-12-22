@@ -6,6 +6,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -14,6 +15,17 @@ const MOCK = process.env.MOCK === '1' || !API_KEY;
 const BASE = process.env.HEYGEN_BASE || 'https://api.heygen.com';
 const MAX_SCRIPT = 600;            // vídeos curtos
 const PUBLIC = path.join(__dirname, 'public');
+const APP_PASSWORD = process.env.APP_PASSWORD || '';
+const hash = s => crypto.createHash('sha256').update(s).digest();
+const badTries = [];
+function passwordOk(req) {
+  if (!APP_PASSWORD) return true;
+  let given = '';
+  try { given = decodeURIComponent(String(req.headers['x-app-password'] || '')); } catch {}
+  return crypto.timingSafeEqual(hash(given), hash(APP_PASSWORD));
+}
+// freia quem tenta adivinhar a senha: depois de 20 erros em 10 minutos, bloqueia
+function tooManyBad() { while (badTries.length && Date.now() - badTries[0] > 600000) badTries.shift(); return badTries.length >= 20; }
 
 // campos extras do corpo de criação (ex.: proporção do vídeo), em JSON: HEYGEN_EXTRA_JSON='{"aspect_ratio":"9:16"}'
 let EXTRA = {};
@@ -127,7 +139,11 @@ function limited(ip) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
-    if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mock: MOCK, maxScript: MAX_SCRIPT, animMock: RUNWAY_MOCK, maxPrompt: MAX_PROMPT });
+    if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mock: MOCK, maxScript: MAX_SCRIPT, animMock: RUNWAY_MOCK, maxPrompt: MAX_PROMPT, needPassword: !!APP_PASSWORD });
+    if (url.pathname.startsWith('/api/')) {
+      if (tooManyBad()) return send(res, 429, { error: 'Muitas senhas erradas. Espere 10 minutos.' });
+      if (!passwordOk(req)) { badTries.push(Date.now()); return send(res, 401, { error: 'Senha errada ou em branco.' }); }
+    }
     // só JSON: impede que outro site aberto no navegador dispare gerações pagas neste servidor
     if (req.method === 'POST' && !String(req.headers['content-type'] || '').startsWith('application/json')) return send(res, 415, { error: 'Envie JSON.' });
     if (req.method === 'POST' && url.pathname === '/api/animations') {
@@ -176,4 +192,9 @@ const server = http.createServer(async (req, res) => {
     send(res, 502, { error: e.message || 'erro interno', detail: e.detail && typeof e.detail === 'object' ? (e.detail.message || e.detail.error || undefined) : undefined });
   }
 });
+// com chave paga e acessível pela rede, a senha é obrigatória
+if (!['127.0.0.1', 'localhost', '::1'].includes(HOST) && (!MOCK || !RUNWAY_MOCK) && APP_PASSWORD.length < 8) {
+  console.error('Defina APP_PASSWORD (8 caracteres ou mais) para publicar o app com chave de API.');
+  process.exit(1);
+}
 server.listen(PORT, HOST, () => console.log(`VT Vídeos em http://${HOST}:${PORT}  (animar imagem: ${RUNWAY_MOCK ? 'TESTE' : 'Runway'} | pessoa falando: ${MOCK ? 'TESTE' : 'HeyGen'})`));

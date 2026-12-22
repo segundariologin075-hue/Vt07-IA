@@ -24,6 +24,15 @@ Abra http://127.0.0.1:3000.
 - Para vídeo vertical ou outros campos: `HEYGEN_EXTRA_JSON='{...}'` com os nomes da documentação do HeyGen.
 - O GitHub Pages não roda este servidor. Para acessar de fora, hospede em um serviço que rode Node e proteja o acesso com senha: cada vídeo gera cobrança na sua conta.
 
+## Usar pelo celular (Render)
+
+1. Em render.com, crie um **Web Service** ligado a este repositório, com a branch que contém `video-ai`.
+2. Root Directory: `video-ai`. Build Command: `echo ok`. Start Command: `node server.js`.
+3. Variáveis de ambiente: `HOST=0.0.0.0`, `APP_PASSWORD` (sua senha, 8 caracteres ou mais) e `RUNWAYML_API_SECRET` e/ou `HEYGEN_API_KEY`.
+4. Abra o endereço que o Render mostrar e digite a senha.
+
+Sem `APP_PASSWORD`, o app não inicia fora do computador local quando há uma chave configurada.
+
 ## Estado
 
 Só o modo teste foi testado. Os campos do Runway foram conferidos no SDK oficial (`@runwayml/sdk` 4.32.0); a integração com o HeyGen (`/v3/videos`) não foi conferida na documentação.

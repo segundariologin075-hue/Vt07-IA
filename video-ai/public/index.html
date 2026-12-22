@@ -17,7 +17,7 @@ h1{margin:0;font-size:24px;letter-spacing:1px;font-weight:900}h1 span{color:var(
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 label{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 label:first-child{margin-top:0}
-textarea,input[type=text]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;outline:none}
+textarea,input[type=text],input[type=password]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;outline:none}
 textarea{min-height:130px;resize:vertical}
 textarea:focus,input:focus{border-color:var(--blue2)}
 .count{text-align:right;color:var(--muted);font-size:12px;margin-top:4px}
@@ -44,6 +44,7 @@ small.h{color:var(--muted);font-size:12px;display:block;margin-top:5px}
 <div class="app">
   <div class="brand"><div class="logo">VT</div><h1>VT <span>VÍDEOS</span></h1></div>
   <p class="sub">Anime uma imagem ou faça uma pessoa falar.</p>
+  <div class="card" id="pwcard" hidden><label for="pw">Senha do app</label><input type="password" id="pw" autocomplete="current-password"></div>
   <div class="tabs"><button class="tab on" data-tab="anim">Animar imagem</button><button class="tab" data-tab="talk">Pessoa falando</button></div>
 
   <div id="anim">
@@ -117,16 +118,18 @@ $('#ago').onclick=()=>{
 };
 
 let timer=null;
-fetch('/api/config').then(r=>r.json()).then(c=>{$('#max').textContent=c.maxScript;$('#script').maxLength=c.maxScript;if(c.animMock)$('#amock').style.display='block';if(c.mock){$('#mock').style.display='block';$('#avatar').placeholder='(modo teste: pode ficar vazio)'}});
+fetch('/api/config').then(r=>r.json()).then(c=>{$('#max').textContent=c.maxScript;$('#script').maxLength=c.maxScript;if(c.needPassword){$('#pwcard').hidden=false;try{$('#pw').value=localStorage.getItem('vtpw')||''}catch{}}if(c.animMock)$('#amock').style.display='block';if(c.mock){$('#mock').style.display='block';$('#avatar').placeholder='(modo teste: pode ficar vazio)'}});
 $('#script').oninput=e=>{$('#n').textContent=e.target.value.length};
 function fail(t){clearTimeout(timer);busy(false);$('#err').textContent=t;$('#err').classList.add('show');$('#status').classList.remove('show')}
+const auth=()=>({'x-app-password':encodeURIComponent($('#pw').value)});
 function busy(v){$('#go').disabled=v;$('#ago').disabled=v}
 async function start(api,body){
   clearTimeout(timer);$('#err').classList.remove('show');$('#result').style.display='none';
   busy(true);$('#status').classList.add('show');$('#msg').textContent='Enviando…';
   try{
-    const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',...auth()},body:JSON.stringify(body)});
     const j=await r.json();if(!r.ok)return fail(j.error||'Erro ao enviar');
+    try{localStorage.setItem('vtpw',$('#pw').value)}catch{}
     poll(api,j.id,0);
   }catch(e){fail('Não consegui falar com o servidor.')}
 }
@@ -135,7 +138,7 @@ const LABEL={queued:'Na fila…',processing:'Gerando o vídeo (pode levar alguns
 async function poll(api,id,tries){
   if(tries>180)return fail('Demorou demais. Tente de novo mais tarde.');
   try{
-    const r=await fetch(api+'/'+encodeURIComponent(id));const j=await r.json();
+    const r=await fetch(api+'/'+encodeURIComponent(id),{headers:auth()});const j=await r.json();
     if(!r.ok)return fail(j.error||'Erro ao consultar');
     if(j.status==='completed'&&j.videoUrl){
       $('#status').classList.remove('show');busy(false);
