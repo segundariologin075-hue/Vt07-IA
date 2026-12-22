@@ -1,0 +1,7 @@
+P_passam(at(0),"k")
+P_indiferentes(at(1))
+P_roda(at(2),("p0","p2","p4"),"sweat")
+P_chefe_close(at(3),"happy")
+P_placa(at(4),"k")
+P_festa(at(5),"k")
+P_fim()

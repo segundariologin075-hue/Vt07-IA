@@ -1,0 +1,7 @@
+P_motorista(at(0),"smug")
+P_acidente(at(1),"sweat","panic")
+P_roda(at(2),("p0","p2","p4"),"sweat")
+P_chefe_revela(at(3))
+P_placa_close(at(4),"k")
+P_final(at(5))
+P_fim()

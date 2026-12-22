@@ -1,0 +1,7 @@
+P_aerea(at(0))
+P_indiferentes(at(1))
+P_passam(at(2),"k")
+P_chefe_close(at(3))
+P_placa(at(4),"k")
+P_festa(at(5),"k")
+P_fim()

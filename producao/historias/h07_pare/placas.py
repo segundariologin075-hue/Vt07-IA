@@ -1,0 +1,1 @@
+PLACAS={"k":('RESPEITE','O SINAL DE','PARE',(150, 30, 30))}

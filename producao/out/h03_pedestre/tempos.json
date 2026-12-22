@@ -1,0 +1,32 @@
+[
+ {
+  "texto": "Atravessar aquela avenida era uma aventura perigosa.",
+  "inicio": 0.15,
+  "fim": 2.176
+ },
+ {
+  "texto": "Os carros nunca paravam, mesmo na faixa de pedestres.",
+  "inicio": 2.476,
+  "fim": 4.837
+ },
+ {
+  "texto": "Todo mundo esperava, e ninguém se importava.",
+  "inicio": 5.137,
+  "fim": 6.866
+ },
+ {
+  "texto": "Então o chefe de trânsito pintou a faixa e fez uma promessa.",
+  "inicio": 7.166,
+  "fim": 9.674
+ },
+ {
+  "texto": "A placa avisava: aqui, o pedestre vem primeiro.",
+  "inicio": 9.974,
+  "fim": 12.216
+ },
+ {
+  "texto": "Agora os carros param, e a cidade inteira agradece.",
+  "inicio": 12.516,
+  "fim": 14.815
+ }
+]

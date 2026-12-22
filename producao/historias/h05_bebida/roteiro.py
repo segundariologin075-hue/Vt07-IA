@@ -1,0 +1,7 @@
+P_roda(at(0),("p1","p3","p5"),"happy")
+P_motorista(at(1),"smug")
+P_acidente(at(2))
+P_chefe_close(at(3))
+P_placa(at(4),"k")
+P_final(at(5))
+P_fim()

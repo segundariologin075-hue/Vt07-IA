@@ -1,0 +1,7 @@
+P_aerea(at(0))
+P_ordem(at(1))
+P_acidente(at(2))
+P_placa_close(at(3),"k")
+P_motorista(at(4),"smug")
+P_festa(at(5),"k")
+P_fim()

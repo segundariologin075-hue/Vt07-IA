@@ -1,0 +1,10 @@
+h01_cinto length_scale 0.7 fim 15.017
+h02_celular length_scale 0.74 fim 14.523
+h03_pedestre length_scale 0.7 fim 14.815
+h04_velocidade length_scale 0.7 fim 14.974
+h05_bebida length_scale 0.7 fim 15.46
+h06_distancia length_scale 0.74 fim 15.021
+h07_pare length_scale 0.71 fim 14.552
+h08_ambulancia length_scale 0.87 fim 14.602
+h09_farol length_scale 0.7 fim 15.586
+h10_escola length_scale 0.7 fim 15.614

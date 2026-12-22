@@ -1,0 +1,1 @@
+PLACAS={"k":('DÊ PASSAGEM','PARA A AMBULÂNCIA','SOS',(150, 30, 30))}

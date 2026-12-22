@@ -1,0 +1,1 @@
+PLACAS={"k":('DISTÂNCIA SEGURA','SEMPRE','2s',(20, 120, 120))}

@@ -1,0 +1,32 @@
+[
+ {
+  "texto": "Naquela estrada, os carros sumiam na neblina da manhã.",
+  "inicio": 0.15,
+  "fim": 2.416
+ },
+ {
+  "texto": "Os motoristas só se viam quando já era tarde demais.",
+  "inicio": 2.716,
+  "fim": 5.099
+ },
+ {
+  "texto": "O chefe de trânsito tinha uma ideia tão simples que ninguém levou a sério.",
+  "inicio": 5.399,
+  "fim": 8.479
+ },
+ {
+  "texto": "Acenda o farol, mesmo de dia.",
+  "inicio": 8.779,
+  "fim": 10.066
+ },
+ {
+  "texto": "A placa mostrou o recado, e a estrada se encheu de luzes.",
+  "inicio": 10.366,
+  "fim": 12.862
+ },
+ {
+  "texto": "Agora todo carro é visto de longe, e todo mundo chega bem.",
+  "inicio": 13.162,
+  "fim": 15.586
+ }
+]

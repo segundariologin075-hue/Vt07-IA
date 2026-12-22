@@ -1,0 +1,32 @@
+[
+ {
+  "texto": "A festa estava ótima, e ele jurava que estava bem.",
+  "inicio": 0.15,
+  "fim": 2.226
+ },
+ {
+  "texto": "Pegou o carro e saiu rindo pela avenida.",
+  "inicio": 2.526,
+  "fim": 4.25
+ },
+ {
+  "texto": "O resultado apareceu bem rápido, na primeira curva.",
+  "inicio": 4.55,
+  "fim": 6.834
+ },
+ {
+  "texto": "O chefe de trânsito estava lá, e não esqueceu aquela noite.",
+  "inicio": 7.134,
+  "fim": 9.528
+ },
+ {
+  "texto": "Colocou uma placa que todo mundo entendeu: se beber, não dirija.",
+  "inicio": 9.828,
+  "fim": 12.479
+ },
+ {
+  "texto": "Hoje, a cidade chama um táxi, e todo mundo volta pra casa.",
+  "inicio": 12.779,
+  "fim": 15.46
+ }
+]

@@ -1,0 +1,7 @@
+P_pare(at(0))
+P_acidente(at(1),"sweat","panic")
+P_chefe_revela(at(2))
+P_chefe_close(at(3),"happy")
+P_placa(at(4),"k")
+P_ordem(at(5))
+P_fim()

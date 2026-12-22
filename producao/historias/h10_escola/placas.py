@@ -1,0 +1,1 @@
+PLACAS={"k":('ESCOLA','REDUZA AQUI','20',(190, 150, 20))}

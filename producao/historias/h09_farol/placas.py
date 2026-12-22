@@ -1,0 +1,1 @@
+PLACAS={"k":('FAROL ACESO','DE DIA TAMBÉM','ON',(20, 50, 110))}

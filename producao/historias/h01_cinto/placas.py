@@ -1,0 +1,1 @@
+PLACAS={"k":('USE O','CINTO DE SEGURANÇA','100%',(20, 120, 70))}

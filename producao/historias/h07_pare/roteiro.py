@@ -1,0 +1,7 @@
+P_pare(at(0))
+P_motorista(at(1),"smug")
+P_acidente(at(2))
+P_chefe_close(at(3))
+P_placa_close(at(4),"k")
+P_festa(at(5),"k")
+P_fim()

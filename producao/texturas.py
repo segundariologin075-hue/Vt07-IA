@@ -60,3 +60,10 @@ def pare(path):
     d.polygon(pts,fill=(255,255,255,255)); r2=r-12
     d.polygon([(c+r2*math.cos(math.pi/8+i*math.pi/4),c+r2*math.sin(math.pi/8+i*math.pi/4)) for i in range(8)],fill=(200,20,25,255))
     d.text((c,c),"PARE",font=F(70),fill="white",anchor="mm"); im.save(path)
+
+def placa_msg(path,l1,l2,big,cor=(20,120,70)):
+    im=Image.new("RGB",(512,512),cor); d=ImageDraw.Draw(im)
+    d.rectangle([14,14,498,498],outline=(240,240,230),width=8)
+    d.text((256,80),l1,font=F(44),fill="white",anchor="mm"); d.text((256,138),l2,font=F(34),fill="white",anchor="mm")
+    d.rectangle([60,190,452,470],fill=(15,15,15)); fs=210 if len(big)<=2 else (130 if len(big)<=4 else (80 if len(big)<=7 else 56))
+    d.text((256,330),big,font=F(fs),fill=(255,230,80),anchor="mm"); im.save(path)

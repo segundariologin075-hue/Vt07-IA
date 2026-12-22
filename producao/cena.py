@@ -7,7 +7,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'
 sc.cycles.samples=int(os.environ.get("SAMPLES",10)); sc.cycles.use_denoising=True; sc.cycles.max_bounces=3
 sc.render.resolution_x,sc.render.resolution_y=478,850; sc.render.fps=30
-sc.render.image_settings.file_format='PNG'; sc.render.filepath=HERE+"/render/f_"
+sc.render.image_settings.file_format='PNG'; sc.render.filepath=HERE+"/render/"+(os.environ.get("STORY") or "")+"/f_"
 sc.view_settings.view_transform='AgX'; sc.view_settings.exposure=0.15
 try: sc.view_settings.look='AgX - Medium High Contrast'
 except Exception: pass
@@ -199,7 +199,7 @@ for _ in range(14): car(3.2,random.uniform(-10,150),random.choice(cores),random.
 for _ in range(10): car(-3.2,random.uniform(-10,150),random.choice(cores),random.choice(kinds),face=-1)
 car(-3.2,14,yel,"sedan",taxi=True,face=-1); car(3.2,9,yel,"sedan",taxi=True,face=1); car(3.2,32,yel,"hatch",taxi=True,face=1)
 import json
-TP=json.load(open(HERE+"/out/tempos.json")); TOTAL=30.0; NF=int(TOTAL*30)
+STORY=os.environ.get("STORY"); OD=HERE+"/out"+("/"+STORY if STORY else ""); TP=json.load(open(OD+"/tempos.json")); TOTAL=float(os.environ.get("TOTAL",30)); NF=int(TOTAL*30)
 def at(b,off=0.0): return TP[b]["inicio"]+off
 def fr(t): return int(round(t*30))+1
 # ---------- zonas novas: acidente (y=-110) e esquina com placas de PARE (y=-80) ----------
@@ -219,9 +219,15 @@ for sx in(-1,1):
 box((8.7,22,5.2),(.5,8.4,8.4),mat((.08,.08,.08),.5),bev=.1); box((8.7,22,1.0),(.4,.4,2.0),mat((.2,.2,.2)))
 SPR={}; SH=[]
 SIGNS={}
+PLACAS={}
 for nn in("0","1","2","10","30"):
     TX.placa(A+f"/placa_{nn}.png",nn); bpy.ops.mesh.primitive_plane_add(size=1,location=(8.4,22,5.2)); f_=bpy.context.object; f_.scale=(7.6,7.6,1)
     f_.rotation_euler=(math.pi/2,0,-math.pi/2); f_.data.materials.append(tex_mat(A+f"/placa_{nn}.png",emit=.12,rough=.5)); f_.name="sign_"+nn; SPR["sign_"+nn]=f_
+if os.environ.get("STORY"):
+    exec(open(HERE+"/historias/"+os.environ["STORY"]+"/placas.py").read())
+    for k,(l1,l2,big,cor) in PLACAS.items():
+        TX.placa_msg(A+f"/pm_{k}.png",l1,l2,big,cor); bpy.ops.mesh.primitive_plane_add(size=1,location=(8.4,22,5.2)); f_=bpy.context.object; f_.scale=(7.6,7.6,1)
+        f_.rotation_euler=(math.pi/2,0,-math.pi/2); f_.data.materials.append(tex_mat(A+f"/pm_{k}.png",emit=.12,rough=.5)); f_.name="sign_"+k; SPR["sign_"+k]=f_
 # ---------- personagens estilo Roblox (3D) ----------
 import roblox as R, personagens as PS
 CHARS={n:R.make_char(n,sp) for n,sp in PS.SPECS.items()}
@@ -241,35 +247,9 @@ def C(n,pos,look=None,pose="idle",expr="neutral",end=None,ph=0.0,z=0.0,yaw=None)
         yaw=math.atan2(look[0]-pos[0],-(look[1]-pos[1])) if look else 0.0
     return dict(n=n,pos=(pos[0],pos[1],z),end=(end[0],end[1],z) if end else None,yaw=yaw,pose=pose,expr=expr,ph=ph)
 def sh(t,nome,cam,vis,sfx=(),chars=()): SH_.append(dict(t=t,nome=nome,cam=cam,vis=list(vis),sfx=list(sfx),chars=list(chars)))
-CH=(-0.2,15.5); SGN=(8.4,22)
-sh(0.0,"aerea",((-6,-30,38),(2,25,14),(0,70,2),(0,40,3),24),[],[(.5,"passby",1.6,150,95,1,1),(1.4,"passby",1.4,130,85,-1,.8),(2.0,"horn",.35,.2,.6)],[C("chefe",CH,(-6,-30),"idle"),C("p1",(6.8,18),(-6,-30),"idle"),C("p4",(6.4,22),(-6,-30),"idle")])
-cw=(-9,-88)
-sh(at(1),"acidente",((-9,-88,5.5),(-6,-92,4.0),(0,-110,1.2),(0,-110,1.4),28),[],[(.15,"crash"),(.7,"horn",.5,.4,-.3),(1.5,"horn",.35,.3,.4)],
-   [C("p0",(-1.5,-109.5),cw,"panic","sweat",ph=0),C("p2",(.3,-114),cw,"panic","sweat",ph=1.5),C("p4",(3.4,-106),cw,"panic","sweat",ph=3),C("p5",(-3.2,-112),cw,"panic","sweat",ph=4.5)])
-ci=(1,-92)
-sh(at(1,2.2),"indiferentes",((1,-92,1.6),(0.5,-93,1.6),(6.8,-100,2.2),(6.8,-100,2.4),30),[],[(.4,"horn",.3,.2,.5),(1.0,"passby",1.4,140,90,-1,.7)],
-   [C("p1",(6.8,-98),ci,"idle"),C("p3",(7.5,-101),ci,"idle"),C("p5",(6.3,-104),ci,"idle")])
-cc=(0.7,3.5)
-sh(at(2),"chefe_revela",((0.8,2,0.5),(0.6,5,0.7),(CH[0],CH[1],2.4),(CH[0],CH[1],2.6),26),[],[(.9,"whistle")],[C("chefe",CH,cc,"hips")])
-sh(at(2,1.5),"chefe_close",((1.5,10,2.8),(1.2,11.2,2.9),(CH[0],CH[1],3.0),(CH[0],CH[1],3.1),38),[],[(.2,"passby",1.4,150,95,1,.7)],[C("chefe",CH,(1.3,11),"point")])
-sh(at(3),"placas_pare",((0.3,-58,2.6),(-.2,-64,2.7),(0,-84,2.6),(0,-86,2.6),32),[],[(.5,"horn",.3,.3,.3),(1.2,"whistle")],[C("chefe",(4.2,-74),(0.3,-60),"point")])
-sh(at(3,2.3),"motorista_ri",((CX+1.5,CY+3.4,2.2),(CX+1.2,CY+3.0,2.15),(CX-.6,CY-.2,2.1),(CX-.6,CY-.2,2.15),30),[],[(0,"engine",2.3)],[C("drv",(CX-.6,CY-.3),yaw=math.pi,pose="sit",expr="smug",z=-.8)])
-sh(at(4),"placa_revela",((-1,8,1.2),(3.2,15.5,5.4),(8.4,22,3.5),(8.4,22,5.2),30),["sign_0"],[(.3,"passby",1.5,150,95,1,.8)],[C("chefe",(7.0,16.2),(1,10),"point")])
-sh(at(4,2.6),"placa_chefe",((4.2,17.5,4.0),(5.2,19,4.4),(8.4,22,4.8),(8.4,22,5.0),34),["sign_0"],[(0,"boom"),(.1,"clicks",7),(1.55,"ding",1568,.35)],[C("chefe",(7.0,16.2),(4.2,17.5),"point")])
-sh(at(5),"pedestres_passam",((-1.5,5,2.3),(-1.5,8,2.3),(6.8,17,2.2),(6.8,15,2.2),30),["sign_0"],[(.2,"passby",1.4,140,90,-1,.7)],
-   [C(f"p{i}",(6.8,12+i*2.0),end=(6.8,12+i*2.0-5.5),pose="walk",ph=i*1.1,yaw=0) for i in range(6)])
-sh(at(6),"todos_olham",((0,27,2.4),(1,25,2.6),(7.2,19,2.4),(7.2,19,2.6),30),["sign_0"],[(.6,"murmur",1.2)],
-   [C(f"p{i}",(6.2+(i%2)*.7,15.5+i*1.5),SGN,"idle") for i in range(6)])
-sh(at(6,1.9),"motorista_cuidado",((CX+1.9,CY+2.7,2.1),(CX+1.6,CY+2.4,2.1),(CX-.6,CY-.2,2.05),(CX-.6,CY-.2,2.1),34),[],[(0,"engine",1.9)],[C("drv",(CX-.6,CY-.3),yaw=math.pi,pose="sit",expr="calm",z=-.8)])
-sh(at(7),"placa_1",((4,14,4.2),(3.4,15,4.4),(8.4,22,5),(8.4,22,5.2),34),["sign_1"],[(0,"clicks",5),(.3,"ding",1568,.3)],[C("chefe",(7.0,16.2),(4,14),"point")])
-sh(at(7,.95),"placa_2",((-1,18,4),(1,19,4.2),(8.4,22,5.2),(8.4,22,5.2),30),["sign_2"],[(0,"clicks",5),(.3,"ding",1760,.3)],[C("chefe",(7.0,16.2),(-1,18),"point")])
-sh(at(7,1.9),"placa_10",((5,10,3.0),(4.4,12,3.3),(8.4,22,5.3),(8.4,22,5.3),32),["sign_10"],[(0,"clicks",6),(.3,"ding",1976,.3)],[C("chefe",(7.0,16.2),(5,10),"point")])
-cm=(1,11)
-sh(at(8),"placa_30",((-3,8,2.8),(4,14,5.0),(8.4,22,5.3),(8.4,22,5.4),28),["sign_30"],[(0,"clicks",8),(.4,"ding",1568,.4),(.5,"applause",1.7)],
-   [C("chefe",(7.4,14.4),cm,"cheer","happy")]+[C(f"p{i}",(5.8+(i%2)*.8,15.3+i*1.5),cm,"cheer","happy",ph=i*.9) for i in range(6)])
-sh(at(9),"aerea_ordem",((6,-10,22),(-4,40,16),(0,60,2),(0,45,2),26),[],[(.2,"passby",1.6,150,95,1,.8),(1.0,"passby",1.4,130,85,-1,.7)],[])
-sh(at(9,1.8),"chefe_final",((-1.2,3,1.9),(-0.9,6,2.1),(CH[0],CH[1],2.9),(CH[0],CH[1],3.0),30),[],[(.2,"screech",.9),(1.3,"ding",1318,.3)],[C("chefe",CH,(-1,4),"wave","happy")])
-SH_.append(dict(t=TOTAL))
+STORY=os.environ.get("STORY")
+if STORY: exec(open(HERE+"/biblioteca.py").read()); exec(open(HERE+"/historias/"+STORY+"/roteiro.py").read())
+else: exec(open(HERE+"/plano_30s.py").read())
 # ---------- câmeras ----------
 def mkcam(name,lens):
     cd=bpy.data.cameras.new(name); cd.lens=lens; o=bpy.data.objects.new(name,cd); sc.collection.objects.link(o)
@@ -310,12 +290,12 @@ ev=[]
 for i,s_ in enumerate(SH_[:-1]):
     if i>0: ev.append(dict(t=s_["t"],tipo="whoosh"))
     for e in s_["sfx"]: ev.append(dict(t=round(s_["t"]+e[0],3),tipo=e[1],args=list(e[2:])))
-json.dump(dict(total=TOTAL,eventos=ev,planos=[dict(t=s_["t"],nome=s_["nome"]) for s_ in SH_[:-1]]),open(HERE+"/out/eventos.json","w"),indent=1)
+json.dump(dict(total=TOTAL,eventos=ev,planos=[dict(t=s_["t"],nome=s_["nome"]) for s_ in SH_[:-1]]),open(OD+"/eventos.json","w"),indent=1)
 sc.render.fps=30
 FR=os.environ.get("FRAMES")
 if FR=="mid": FR=",".join(str((s_["fa"]+s_["fb"])//2) for s_ in SH_[:-1])
 if FR:
     for frn in FR.split(","):
-        sc.frame_set(int(frn)); sc.render.filepath=HERE+"/render/f_%04d"%int(frn); bpy.ops.render.render(write_still=True)
+        sc.frame_set(int(frn)); sc.render.filepath=HERE+"/render/"+(STORY or "")+"/f_%04d"%int(frn); bpy.ops.render.render(write_still=True)
 else:
-    sc.frame_start,sc.frame_end=f0,f1; bpy.ops.render.render(animation=True)
+    sc.frame_start,sc.frame_end=f0,f1; sc.frame_step=int(os.environ.get('STEP',1)); bpy.ops.render.render(animation=True)
