@@ -59,7 +59,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const camera=new THREE.PerspectiveCamera(65,1,.5,1600);
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?76:58;camera.updateProjectionMatrix()}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.near=.5;camera.fov=innerWidth<innerHeight?76:58;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 const std=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,metalness:0,...o});
 const box=(w,h,d,m,x=0,y=0,z=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return b};
@@ -263,6 +263,48 @@ function buildTrack(ph){
   return {scene,P,T,S,env,fall,sun,dome,skids:[],smoke:[]};
 }
 
+/* interior visto na câmera em 1ª pessoa (motorista no lado esquerdo, +x) */
+const EYE_X=.38;
+function makeCockpit(id,paint,acc){
+  const [L,W,H]=car(id).shape,big=id==='picape'?.62:id==='rally'?.52:.47,eye=big*.75+H*.82+.5;
+  const g=new THREE.Group(),dark=std(0x121317,{roughness:.75}),trim=std(0x2a2d35,{roughness:.45,metalness:.3}),
+    body=new THREE.MeshPhysicalMaterial({color:paint,metalness:.55,roughness:.32,clearcoat:1,clearcoatRoughness:.06});
+  // capô
+  const hood=box(W*.96,.1,L/2-.55,body,0,eye-.6,(L/2+.55)/2+.1);hood.rotation.x=.045;g.add(hood);
+  if(acc.scoop)g.add(box(.7,.12,.7,body,0,eye-.52,L/2-.8));
+  if(acc.stripes)for(const x of[-.26,.26]){const t=box(.2,.012,L/2-.6,std(acc.stripes==='white'?0xffffff:0x0c0c0e),x,eye-.543,(L/2+.55)/2+.1);t.rotation.x=.045;g.add(t)}
+  // painel, colunas, teto e portas
+  g.add(box(W,.24,.5,dark,0,eye-.58,.72),box(W,.04,.16,trim,0,eye-.45,.9),box(.62,.1,.18,dark,EYE_X,eye-.43,.66));
+  for(const x of[-1,1]){const p=box(.09,.95,.09,dark,x*W*.5,eye-.05,.66);p.rotation.x=-.62;p.rotation.z=x*.16;g.add(p);
+    g.add(box(.1,.42,2,dark,x*(W*.52),eye-.68,-.2))}
+  g.add(box(W,.08,.3,dark,0,eye+.46,.2),box(.22,.07,.04,trim,0,eye+.33,.34));
+  // velocímetro
+  const dial=canvasTex(128,64,c=>{c.fillStyle='#05080f';c.fillRect(0,0,128,64);c.strokeStyle='#1e7bff';c.lineWidth=4;for(const x of[36,92]){c.beginPath();c.arc(x,40,24,Math.PI,0);c.stroke()}c.fillStyle='#ff8a1e';c.fillRect(34,20,3,22);c.fillRect(92,28,18,3)});
+  const d=new THREE.Mesh(new THREE.PlaneGeometry(.34,.17),new THREE.MeshBasicMaterial({map:dial,toneMapped:false}));d.position.set(EYE_X,eye-.39,.565);d.rotation.y=Math.PI;g.add(d);
+  // volante com as mãos
+  const wheel=new THREE.Group(),spin=new THREE.Group();wheel.add(spin);
+  spin.add(new THREE.Mesh(new THREE.TorusGeometry(.19,.028,12,32),dark));
+  spin.add(box(.36,.045,.03,trim),box(.045,.18,.03,trim,0,-.09,0),box(.1,.08,.05,trim),box(.035,.02,.04,std(0xff8a1e),0,.19,0));
+  const skin=std(0xc58c66),glove=std(0x1b1d24);
+  for(const x of[-1,1]){const hand=new THREE.Group();hand.add(box(.07,.09,.08,glove));const arm=box(.065,.065,.3,glove,x*.035,-.05,-.17);arm.rotation.x=-.3;hand.add(arm,box(.05,.035,.05,skin,0,.055,0));hand.position.set(x*.185,.03,-.015);spin.add(hand)}
+  wheel.position.set(EYE_X,eye-.52,.43);wheel.rotation.x=.32;g.add(wheel);
+  g.userData={spin,eye};g.visible=false;return g;
+}
+function toggleCam(){save.cam=save.cam==='fp'?'tp':'fp';persist();if(race)race.snap=true}
+function placeCamera(me,dt){
+  const r=race,fp=save.cam==='fp',port=innerWidth<innerHeight,sp=me.vel.length(),dirx=Math.sin(me.h),dirz=Math.cos(me.h);
+  me.mesh.visible=!fp;r.cockpit.visible=fp;
+  r.cockpit.position.copy(me.pos);r.cockpit.rotation.y=me.h;r.cockpit.userData.spin.rotation.z=me.steer*1.6;
+  const near=fp?.08:.5,fov=fp?(port?82:70):(port?76:58);
+  if(camera.near!==near||camera.fov!==fov){camera.near=near;camera.fov=fov;camera.updateProjectionMatrix()}
+  if(fp){const e=r.cockpit.userData.eye,x=me.pos.x+Math.cos(me.h)*EYE_X-dirx*.22,z=me.pos.z-Math.sin(me.h)*EYE_X-dirz*.22;
+    camera.position.set(x,e,z);camera.lookAt(x+dirx*10,e-(port?2.2:1.5),z+dirz*10);return}
+  const back=port?10.5:8.6,mx=sp>8?dirx*.5+me.vel.x/sp*.5:dirx,mz=sp>8?dirz*.5+me.vel.z/sp*.5:dirz;
+  const goal=new THREE.Vector3(me.pos.x-mx*back,port?4.8:3.7,me.pos.z-mz*back);
+  if(r.snap){camera.position.copy(goal);r.snap=false}else camera.position.lerp(goal,Math.min(1,dt*6));
+  camera.lookAt(me.pos.x+mx*6,1.3,me.pos.z+mz*6);
+}
+
 /* ---------- corrida ---------- */
 function disposeScene(sc){sc.traverse(o=>{if(o.geometry&&o.geometry!==skidGeo&&o.geometry!==puffGeo)o.geometry.dispose();
   for(const m of[].concat(o.material||[])){for(const k of['map','emissiveMap'])if(m[k]&&m[k]!==glowTex)m[k].dispose();m.dispose()}});if(sc.environment)sc.environment.dispose()}
@@ -279,7 +321,8 @@ function startRace(i){
     const pos=tr.P[idx].clone().addScaledVector(tr.S[idx],off),mesh=makeCar(id,st.paint,st.acc);tr.scene.add(mesh);
     racers.push({me,name:names[k],s,mesh,pos,vel:new THREE.Vector3(),h:Math.atan2(tr.T[idx].x,tr.T[idx].z),idx,prog:idx-N,off:(rand()-.5)*11,steer:0,slip:0,done:0,nitro:1});
   }
-  race={i,ph,tr,racers,t:-3.2,drift:0,combo:0,finish:0,skidT:0};
+  const st=save.cars[save.car],cockpit=makeCockpit(save.car,st.paint,st.acc);tr.scene.add(cockpit);
+  race={i,ph,tr,racers,cockpit,t:-3.2,drift:0,combo:0,finish:0,skidT:0,snap:true};
   const me=racers[0];camera.position.copy(me.pos).add(new THREE.Vector3(-Math.sin(me.h)*9,4,-Math.cos(me.h)*9));
   go('race');
 }
@@ -349,10 +392,7 @@ function update(dt){
   if(!counting&&!me.done&&me.slip>.22&&me.vel.length()>16){r.combo+=dt*me.slip*me.vel.length()*9;$('#drift').textContent='DRIFT +'+Math.round(r.combo)}
   else if(r.combo){r.drift+=r.combo;r.combo=0;$('#drift').textContent=''}
   effects(me,dt);
-  const back=innerWidth<innerHeight?10.5:8.6,dirx=Math.sin(me.h),dirz=Math.cos(me.h),sp=me.vel.length();
-  const mx=sp>8?dirx*.5+me.vel.x/sp*.5:dirx,mz=sp>8?dirz*.5+me.vel.z/sp*.5:dirz;
-  camera.position.lerp(new THREE.Vector3(me.pos.x-mx*back,innerWidth<innerHeight?4.8:3.7,me.pos.z-mz*back),Math.min(1,dt*6));
-  camera.lookAt(me.pos.x+mx*6,1.3,me.pos.z+mz*7);
+  placeCamera(me,dt);const sp=me.vel.length();
   if(r.tr.fall){const f=r.tr.fall,a=f.geometry.attributes.position,rain=f.userData.step===6;
     for(let i=0;i<a.count;i+=rain?2:1){let y=a.getY(i)-f.userData.v*dt;if(y<0)y+=30;a.setY(i,y);if(rain)a.setY(i+1,y+.9)}a.needsUpdate=true;f.position.set(me.pos.x,0,me.pos.z)}
   r.tr.sun.position.set(me.pos.x+30,55,me.pos.z+18);r.tr.sun.target.position.copy(me.pos);r.tr.dome.position.set(camera.position.x,0,camera.position.z);
@@ -422,6 +462,8 @@ document.addEventListener('click',e=>{
 });
 $('#help').onclick=()=>{$('#helptxt').hidden=!$('#helptxt').hidden};
 $('#quit').onclick=()=>go('menu');
+$('#cam').onclick=toggleCam;
+addEventListener('keydown',e=>{if((e.key==='c'||e.key==='C')&&!e.repeat&&state==='race')toggleCam()});
 for(const [id,k] of [['bl','l'],['br','r'],['bd','d'],['bn','n'],['bb','b']]){
   const el=$('#'+id),set=v=>{keys[k]=v;el.classList.toggle('on',!!v)};
   el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);set(1)});
@@ -437,7 +479,7 @@ function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(state==='race'){for(let i=0;i<(window.SPEEDUP||1)&&state==='race';i++)update(window.SPEEDUP?.033:dt);renderer.render(race.tr.scene,camera)}
   else if(state!=='results'){
-    showCar.rotation.y+=dt*.6;
+    showCar.rotation.y+=dt*.6;if(camera.near!==.5){resize()}
     const port=innerWidth<innerHeight,g=state==='garage',dist=port?13:g?8.6:9.5;
     camera.position.set(0,dist*.4,dist);camera.lookAt(0,g?(port?-2.4:-1.25):.5,0);
     renderer.render(show,camera)}

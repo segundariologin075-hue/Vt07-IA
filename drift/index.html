@@ -44,7 +44,7 @@ button{font:inherit;color:#fff;cursor:pointer}
 .pad.on{background:#1e7bffcc}
 #bl{left:14px;bottom:22px;font-size:30px}#br{left:104px;bottom:22px;font-size:30px}
 #bd{right:14px;bottom:22px;width:92px;height:92px;border-color:var(--o)}#bn{right:118px;bottom:22px}#bb{right:24px;bottom:128px;width:64px;height:64px;font-size:12px}
-#quit{position:absolute;left:10px;top:92px;pointer-events:auto;padding:6px 10px;font-size:12px}
+#quit,#cam{position:absolute;left:10px;top:92px;pointer-events:auto;padding:6px 10px;font-size:12px}#cam{left:70px}
 table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px solid var(--l)}tr.me{color:#ffd23c;font-weight:800}
 #results{justify-content:center}#results .panel{max-width:440px;width:100%;margin:0 auto}
 </style>
@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
     <button class="btn go" data-go="phases">🏁 CORRER</button>
     <button class="btn" data-go="garage">🔧 GARAGEM</button>
     <button class="btn" id="help">❔ Como jogar</button>
-    <div class="panel" id="helptxt" hidden>O carro acelera sozinho. Use ◀ ▶ para virar, segure <b>DRIFT</b> na curva para derrapar e ganhar dinheiro extra, <b>NITRO</b> para disparar e <b>FREIO</b> para reduzir. No teclado: setas, espaço (drift), Shift (nitro). Chegue entre os 3 primeiros para liberar a próxima fase. Deitar o celular dá uma visão melhor.</div>
+    <div class="panel" id="helptxt" hidden>O carro acelera sozinho. Use ◀ ▶ para virar, segure <b>DRIFT</b> na curva para derrapar e ganhar dinheiro extra, <b>NITRO</b> para disparar e <b>FREIO</b> para reduzir. O botão 📷 troca entre a câmera atrás do carro e a primeira pessoa. No teclado: setas, espaço (drift), Shift (nitro), C (câmera). Chegue entre os 3 primeiros para liberar a próxima fase. Deitar o celular dá uma visão melhor.</div>
   </div>
 </div>
 
@@ -83,7 +83,7 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
 
 <div id="hud">
   <div id="info"></div><canvas id="mini" width="240" height="240"></canvas><div id="drift"></div><div id="center"></div>
-  <button class="btn" id="quit">Sair</button>
+  <button class="btn" id="quit">Sair</button><button class="btn" id="cam">📷 Câmera</button>
   <div class="pad" id="bl">◀</div><div class="pad" id="br">▶</div><div class="pad" id="bn">NITRO</div><div class="pad" id="bd">DRIFT</div><div class="pad" id="bb">FREIO</div>
 </div>
 
