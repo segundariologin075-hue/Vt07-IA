@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070b">
+<title>VT Vídeos — pessoa falando</title>
+<style>
+:root{--bg:#05070b;--panel:#0d121b;--panel2:#131a27;--line:#1f2a3d;--blue:#1e7bff;--blue2:#5aa2ff;--text:#fff;--muted:#8a97ad}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 400px at 50% -100px,#0c2a5c66,transparent),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100dvh}
+.app{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#1e7bff,#0a3f99);display:grid;place-items:center;font-weight:900;font-size:19px;box-shadow:0 0 22px #1e7bff55}
+h1{margin:0;font-size:24px;letter-spacing:1px;font-weight:900}h1 span{color:var(--blue2)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+label:first-child{margin-top:0}
+textarea,input[type=text]{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;outline:none}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus{border-color:var(--blue2)}
+.count{text-align:right;color:var(--muted);font-size:12px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px;color:var(--muted);line-height:1.4}
+.chk input{margin-top:3px;accent-color:var(--blue)}
+button.go{width:100%;margin-top:16px;background:linear-gradient(90deg,#1e7bff,#0a56d6);border:0;color:#fff;font-weight:800;border-radius:14px;padding:15px;font-size:16px;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:not-allowed}
+.status{display:none;text-align:center}.status.show{display:block}
+.ring{width:54px;height:54px;border-radius:50%;border:3px solid #1e7bff33;border-top-color:var(--blue2);animation:spin .9s linear infinite;margin:6px auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px;display:none}.err.show{display:block}
+video{width:100%;max-height:70vh;border-radius:14px;background:#000;margin-top:6px}
+.dl{display:inline-block;margin-top:10px;color:var(--blue2)}
+.banner{background:#1b1405;border:1px solid #5a4410;color:#f1d58a;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:14px;display:none}
+small.h{color:var(--muted);font-size:12px;display:block;margin-top:5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand"><div class="logo">VT</div><h1>VT <span>VÍDEOS</span></h1></div>
+  <p class="sub">Escreva o que a pessoa vai falar e gere um vídeo curto.</p>
+  <div class="banner" id="mock">Modo teste: nenhuma chave do HeyGen configurada, então o vídeo mostrado é só um exemplo.</div>
+
+  <div class="card">
+    <label for="script">O que a pessoa vai falar</label>
+    <textarea id="script" placeholder="Ex.: Fala, galera! Hoje eu vou mostrar a melhor sensi para o seu celular…"></textarea>
+    <div class="count"><span id="n">0</span>/<span id="max">600</span></div>
+
+    <label for="avatar">ID do avatar (HeyGen)</label>
+    <input type="text" id="avatar" placeholder="cole o avatar_id da sua conta" autocomplete="off">
+    <label for="voice">ID da voz (opcional)</label>
+    <input type="text" id="voice" placeholder="vazio = voz padrão do avatar" autocomplete="off">
+    <small class="h">Os IDs ficam no painel do HeyGen. Para voz em português, escolha uma voz pt-BR.</small>
+
+    <label class="chk"><input type="checkbox" id="consent"><span>Confirmo que o avatar é do próprio serviço ou de uma pessoa que autorizou o uso da imagem e da voz. Não vou usar para enganar ninguém nem imitar alguém sem permissão.</span></label>
+    <button class="go" id="go">GERAR VÍDEO</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card status" id="status"><div class="ring" id="ring"></div><div id="msg">Enviando…</div></div>
+  <div class="card" id="result" style="display:none"><b>Seu vídeo está pronto</b><video id="vid" controls playsinline></video><a class="dl" id="dl" target="_blank" rel="noopener">Abrir / baixar vídeo</a></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let timer=null;
+fetch('/api/config').then(r=>r.json()).then(c=>{$('#max').textContent=c.maxScript;$('#script').maxLength=c.maxScript;if(c.mock){$('#mock').style.display='block';$('#avatar').placeholder='(modo teste: pode ficar vazio)'}});
+$('#script').oninput=e=>{$('#n').textContent=e.target.value.length};
+function fail(t){clearTimeout(timer);$('#err').textContent=t;$('#err').classList.add('show');$('#status').classList.remove('show');$('#go').disabled=false}
+$('#go').onclick=async()=>{
+  $('#err').classList.remove('show');$('#result').style.display='none';
+  $('#go').disabled=true;$('#status').classList.add('show');$('#ring').style.display='';$('#msg').textContent='Enviando…';
+  try{
+    const r=await fetch('/api/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({script:$('#script').value,avatarId:$('#avatar').value,voiceId:$('#voice').value,consent:$('#consent').checked})});
+    const j=await r.json();if(!r.ok)return fail(j.error||'Erro ao enviar');
+    poll(j.id,0);
+  }catch(e){fail('Não consegui falar com o servidor.')}
+};
+const LABEL={queued:'Na fila…',processing:'Gerando o vídeo (pode levar alguns minutos)…'};
+async function poll(id,tries){
+  if(tries>240)return fail('Demorou demais. Tente de novo mais tarde.');
+  try{
+    const r=await fetch('/api/videos/'+encodeURIComponent(id));const j=await r.json();
+    if(!r.ok)return fail(j.error||'Erro ao consultar');
+    if(j.status==='completed'&&j.videoUrl){
+      $('#status').classList.remove('show');$('#go').disabled=false;
+      $('#vid').src=j.videoUrl;$('#dl').href=j.videoUrl;$('#result').style.display='block';return;
+    }
+    if(j.status==='failed')return fail('Falhou: '+(j.error||'erro desconhecido'));
+    $('#msg').textContent=LABEL[j.status]||LABEL.processing;
+  }catch(e){}
+  timer=setTimeout(()=>poll(id,tries+1),3000);
+}
+</script>
+</body>
+</html>

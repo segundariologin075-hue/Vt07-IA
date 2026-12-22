@@ -1,0 +1,121 @@
+// VT Vídeos: servidor mínimo (sem dependências) que envia o roteiro para o HeyGen
+// e devolve o vídeo. A chave da API fica só aqui no servidor, nunca vai para o navegador.
+//
+// Uso:  HEYGEN_API_KEY=sua_chave node server.js     (ou MOCK=1 node server.js para testar sem chave)
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '127.0.0.1';
+const API_KEY = process.env.HEYGEN_API_KEY || '';
+const MOCK = process.env.MOCK === '1' || !API_KEY;
+const BASE = process.env.HEYGEN_BASE || 'https://api.heygen.com';
+const MAX_SCRIPT = 600;            // vídeos curtos
+const PUBLIC = path.join(__dirname, 'public');
+
+// campos extras do corpo de criação (ex.: proporção do vídeo), em JSON: HEYGEN_EXTRA_JSON='{"aspect_ratio":"9:16"}'
+let EXTRA = {};
+try { if (process.env.HEYGEN_EXTRA_JSON) EXTRA = JSON.parse(process.env.HEYGEN_EXTRA_JSON); } catch { console.error('HEYGEN_EXTRA_JSON inválido, ignorado'); }
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.mp4': 'video/mp4', '.png': 'image/png' };
+const mockJobs = new Map();
+
+function send(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let d = '';
+    req.on('data', c => { d += c; if (d.length > 20000) { reject(new Error('corpo grande demais')); req.destroy(); } });
+    req.on('end', () => { try { resolve(JSON.parse(d || '{}')); } catch { reject(new Error('JSON inválido')); } });
+  });
+}
+const clean = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+
+async function heygen(method, p, body) {
+  const r = await fetch(BASE + p, {
+    method,
+    headers: { 'x-api-key': API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await r.text();
+  let json; try { json = JSON.parse(text); } catch { json = { raw: text.slice(0, 300) }; }
+  if (!r.ok) throw Object.assign(new Error('O HeyGen recusou o pedido (HTTP ' + r.status + ')'), { detail: json });
+  return json;
+}
+const pick = (o, ...keys) => { for (const k of keys) { const v = k.split('.').reduce((a, x) => (a == null ? a : a[x]), o); if (v != null) return v; } return null; };
+
+async function createVideo({ script, avatarId, voiceId }) {
+  if (MOCK) {
+    const id = 'mock_' + Date.now();
+    mockJobs.set(id, Date.now());
+    return { id };
+  }
+  const payload = { type: 'avatar', avatar_id: avatarId, script, ...(voiceId ? { voice_id: voiceId } : {}), ...EXTRA };
+  const out = await heygen('POST', '/v3/videos', payload);
+  const id = pick(out, 'data.video_id', 'video_id', 'data.id', 'id');
+  if (!id) throw Object.assign(new Error('Resposta do HeyGen sem id de vídeo'), { detail: out });
+  return { id };
+}
+async function getVideo(id) {
+  if (MOCK) {
+    const t0 = mockJobs.get(id);
+    if (!t0) return { status: 'failed', error: 'vídeo não encontrado' };
+    const s = (Date.now() - t0) / 1000;
+    if (s < 3) return { status: 'queued' };
+    if (s < 7) return { status: 'processing' };
+    return { status: 'completed', videoUrl: '/mock.mp4' };
+  }
+  const out = await heygen('GET', '/v3/videos/' + encodeURIComponent(id));
+  const status = String(pick(out, 'data.status', 'status') || 'processing').toLowerCase();
+  if (status === 'completed') return { status, videoUrl: pick(out, 'data.video_url', 'video_url') };
+  if (status === 'failed' || status === 'cancelled') return { status: 'failed', error: pick(out, 'data.failure_message', 'failure_message', 'data.error.message', 'error.message') || 'falhou' };
+  return { status: status === 'queued' || status === 'pending' ? 'queued' : 'processing' };
+}
+
+// limite simples por IP: 10 pedidos de criação por minuto
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < 60000);
+  arr.push(now); hits.set(ip, arr); return arr.length > 10;
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://x');
+    if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mock: MOCK, maxScript: MAX_SCRIPT });
+    if (req.method === 'POST' && url.pathname === '/api/videos') {
+      if (limited(req.socket.remoteAddress)) return send(res, 429, { error: 'Muitos pedidos. Espere um minuto.' });
+      const b = await readBody(req);
+      const script = clean(b.script, MAX_SCRIPT + 1), avatarId = clean(b.avatarId, 200), voiceId = clean(b.voiceId, 200);
+      if (!script) return send(res, 400, { error: 'Escreva o que a pessoa vai falar.' });
+      if (script.length > MAX_SCRIPT) return send(res, 400, { error: `Roteiro longo demais (máximo ${MAX_SCRIPT} caracteres).` });
+      if (!MOCK && !avatarId) return send(res, 400, { error: 'Informe o ID do avatar (veja na sua conta do HeyGen).' });
+      if (b.consent !== true) return send(res, 400, { error: 'Confirme que o avatar é do serviço ou de uma pessoa que autorizou o uso da imagem.' });
+      return send(res, 200, await createVideo({ script, avatarId, voiceId }));
+    }
+    const m = url.pathname.match(/^\/api\/videos\/([\w.-]{1,120})$/);
+    if (req.method === 'GET' && m) return send(res, 200, await getVideo(m[1]));
+
+    if (req.method === 'GET') {
+      let rel = url.pathname === '/' ? '/index.html' : url.pathname;
+      if (rel === '/mock.mp4' && !MOCK) rel = '/__none';
+      const file = path.normalize(path.join(PUBLIC, rel));
+      if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
+      fs.readFile(file, (e, data) => {
+        if (e) { res.writeHead(404); return res.end('Não encontrado'); }
+        res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+        res.end(data);
+      });
+      return;
+    }
+    res.writeHead(405); res.end();
+  } catch (e) {
+    console.error('erro:', e.message, e.detail ? JSON.stringify(e.detail).slice(0, 300) : '');
+    send(res, 502, { error: e.message || 'erro interno', detail: e.detail && typeof e.detail === 'object' ? (e.detail.message || e.detail.error || undefined) : undefined });
+  }
+});
+server.listen(PORT, HOST, () => console.log(`VT Vídeos em http://${HOST}:${PORT}  (${MOCK ? 'MODO TESTE, sem chave: não gera vídeo real' : 'HeyGen'})`));
