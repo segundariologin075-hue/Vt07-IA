@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VT Empresário</title>
+<meta name="claude:search" content="Jogo de negócios no celular: comece com um carrinho de lanche, atenda clientes, contrate funcionários, melhore o cardápio e abra lojas até montar um império.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#fff;font-family:system-ui,Roboto,Arial,sans-serif}
+#app{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;gap:8px}
+#money{font-size:26px;font-weight:900;color:#6dff9c}#rate{font-size:12px;color:#93a0b8}
+#stars{font-size:13px;text-align:right}
+button{font:inherit;color:#fff;cursor:pointer;border:0;border-radius:12px;background:#1d2a42;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.4}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:0 10px 8px;flex:none}
+#tabs button{flex:none;padding:7px 11px;font-size:13px;border:2px solid #0000}
+#tabs button.on{border-color:#ffb02e;background:#2c3c5e}#tabs button.lock{opacity:.6}
+#scene{flex:none;width:100%;height:34vh;min-height:190px;display:block;touch-action:manipulation}
+#serve{margin:8px 10px;padding:14px;font-size:19px;background:linear-gradient(90deg,#ff9a1e,#ff5a1e)}
+#panel{flex:1;overflow-y:auto;padding:0 10px 14px}
+.card{display:flex;align-items:center;gap:10px;background:#141f34;border-radius:14px;padding:10px;margin-bottom:8px}
+.card .ic{font-size:26px;width:34px;text-align:center}
+.card div.t{flex:1;font-weight:800;font-size:14px}.card small{display:block;font-weight:500;color:#93a0b8;font-size:12px}
+.card button{padding:10px 12px;min-width:92px;background:#1769e0;font-size:13px}
+h3{margin:12px 2px 8px;font-size:14px;color:#ffb02e}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#000c;border:1px solid #ffb02e;border-radius:99px;padding:8px 16px;font-weight:800;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.foot{display:flex;gap:8px;margin-top:10px}.foot button{flex:1;padding:10px;font-size:12px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div><div id="money"></div><div id="rate"></div></div><div id="stars"></div></header>
+  <div id="tabs"></div>
+  <canvas id="scene"></canvas>
+  <button id="serve"></button>
+  <div id="panel"></div>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+const BIZ=[
+ {name:'Carrinho de Lanche',ic:'🌭',cost:0,      price:4,    color:'#d8342c'},
+ {name:'Barraca de Açaí',   ic:'🍧',cost:600,    price:15,   color:'#6b2fa0'},
+ {name:'Pastelaria',        ic:'🥟',cost:3500,   price:60,   color:'#e08a14'},
+ {name:'Sorveteria',        ic:'🍦',cost:18000,  price:260,  color:'#1fa3c4'},
+ {name:'Hamburgueria',      ic:'🍔',cost:90000,  price:1100, color:'#8a4b1f'},
+ {name:'Pizzaria',          ic:'🍕',cost:450000, price:4800, color:'#1f8a4c'},
+ {name:'Supermercado',      ic:'🛒',cost:2200000,price:21000,color:'#2456c9'},
+ {name:'Shopping VT',       ic:'🏬',cost:12000000,price:95000,color:'#b8912a'},
+];
+const UPS=[
+ {k:'menu', ic:'📋',name:'Cardápio',    desc:'cada venda vale mais',  max:50,cost:(p,l)=>p*10*1.32**l},
+ {k:'fast', ic:'⚡',name:'Equipamento', desc:'atende mais rápido',    max:10,cost:(p,l)=>p*20*1.55**l},
+ {k:'ads',  ic:'📣',name:'Divulgação',  desc:'chegam mais clientes',  max:10,cost:(p,l)=>p*18*1.55**l},
+ {k:'staff',ic:'🧑‍🍳',name:'Funcionário', desc:'atende sozinho',        max:3, cost:(p,l)=>p*30*4**l},
+];
+const MISSIONS=[
+ ['Venda 10 lanches',s=>s.sales,10,60],['Contrate 1 funcionário',s=>staffTotal(),1,100],['Junte R$ 600',s=>s.money,600,150],
+ ['Abra a segunda loja',s=>owned(),2,400],['Faça 200 vendas',s=>s.sales,200,1500],['Tenha 3 lojas',s=>owned(),3,3000],
+ ['Atenda 5 clientes VIP',s=>s.vips,5,8000],['Tenha 5 lojas',s=>owned(),5,60000],['Faça 3000 vendas',s=>s.sales,3000,250000],['Abra o Shopping VT',s=>owned(),8,5000000],
+];
+const newShop=()=>({menu:0,fast:0,ads:0,staff:0});
+let S={money:20,total:0,sales:0,vips:0,mission:0,rep:5,sound:true,sel:0,shops:[newShop(),null,null,null,null,null,null,null],t:Date.now()};
+try{const s=JSON.parse(localStorage.getItem('vtempresario'));if(s&&s.shops)S=Object.assign(S,s)}catch(e){}
+const save=()=>{S.t=Date.now();try{localStorage.setItem('vtempresario',JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const fmt=v=>{v=Math.floor(v);return v<10000?'R$ '+v.toLocaleString('pt-BR'):v<1e6?'R$ '+(v/1e3).toFixed(1).replace('.',',')+' mil':v<1e9?'R$ '+(v/1e6).toFixed(2).replace('.',',')+' mi':'R$ '+(v/1e9).toFixed(2).replace('.',',')+' bi'};
+const owned=()=>S.shops.filter(Boolean).length, staffTotal=()=>S.shops.reduce((a,s)=>a+(s?s.staff:0),0);
+const price=i=>Math.round(BIZ[i].price*(1+.22*S.shops[i].menu)*(.8+S.rep*.04));
+const serveTime=i=>2.4*.89**S.shops[i].fast, arrival=i=>2.8*.89**S.shops[i].ads;
+const autoRate=i=>{const s=S.shops[i];return s&&s.staff?price(i)*Math.min(1/arrival(i),s.staff/serveTime(i)):0};
+
+/* ---------- som ---------- */
+let ac=null;
+function beep(f,d=.08,type='triangle'){if(!S.sound)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=ac||new C();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+
+/* ---------- simulação ---------- */
+const live=BIZ.map(()=>({queue:[],next:1,busy:[]})), pops=[];
+const SHIRTS=['#e4262c','#1e7bff','#ffd21e','#12c26a','#ff7a1a','#8b3dff','#ff3fa4','#f4f6fa'],SKINS=['#f1c7a3','#d9a076','#b0764e','#7c4f32'];
+const pick=a=>a[Math.random()*a.length|0];
+function startServe(i,worker){
+  const L=live[i];if(L.busy.some(b=>b.worker===worker))return false;
+  const c=L.queue.find(c=>!c.served);if(!c)return false;
+  c.served=true;L.busy.push({worker,c,t:0,dur:serveTime(i)*(worker<0?.45:1)});return true;
+}
+function tick(dt){
+  S.shops.forEach((s,i)=>{if(!s)return;const L=live[i];
+    L.next-=dt;if(L.next<=0){L.next=arrival(i)*(.7+Math.random()*.6);
+      if(L.queue.length<6){const vip=Math.random()<.04;L.queue.push({x:1.1,shirt:vip?'#ffd21e':pick(SHIRTS),skin:pick(SKINS),vip,wait:0,served:false})}}
+    for(let w=0;w<s.staff;w++)startServe(i,w);
+    for(const b of L.busy){b.t+=dt;if(b.t>=b.dur){const v=price(i)*(b.c.vip?5:1);S.money+=v;S.total+=v;S.sales++;if(b.c.vip)S.vips++;
+      S.rep=Math.min(5,S.rep+.02);L.queue.splice(L.queue.indexOf(b.c),1);
+      if(i===S.sel){pops.push({txt:'+'+fmt(v),t:0,vip:b.c.vip});beep(b.c.vip?1320:880)}}}
+    L.busy=L.busy.filter(b=>b.t<b.dur);
+    for(const c of[...L.queue])if(!c.served&&(c.wait+=dt)>22){L.queue.splice(L.queue.indexOf(c),1);if(i===S.sel)S.rep=Math.max(3,S.rep-.1)}
+  });
+  const m=MISSIONS[S.mission];
+  if(m&&m[1](S)>=m[2]){S.money+=m[3];S.mission++;toast('🏆 Missão cumprida! '+fmt(m[3]));beep(660,.3);render()}
+}
+
+/* ---------- desenho da rua ---------- */
+const cv=$('#scene'),g=cv.getContext('2d');
+function person(x,y,h,shirt,skin,walk,apron){
+  const sw=Math.sin(walk)*h*.08;g.strokeStyle='#232a3a';g.lineWidth=h*.11;g.lineCap='round';
+  g.beginPath();g.moveTo(x-h*.07,y-h*.36);g.lineTo(x-h*.07+sw,y);g.moveTo(x+h*.07,y-h*.36);g.lineTo(x+h*.07-sw,y);g.stroke();
+  g.fillStyle=shirt;g.beginPath();g.roundRect(x-h*.17,y-h*.72,h*.34,h*.4,h*.1);g.fill();
+  if(apron){g.fillStyle='#fff';g.fillRect(x-h*.1,y-h*.58,h*.2,h*.24)}
+  g.fillStyle=skin;g.beginPath();g.arc(x,y-h*.85,h*.14,0,7);g.fill();
+  g.fillStyle=apron?'#fff':'#3a2718';g.beginPath();g.arc(x,y-h*.89,h*.145,Math.PI,0);g.fill();
+  g.fillStyle='#222';g.fillRect(x-h*.06,y-h*.86,h*.03,h*.03);g.fillRect(x+h*.03,y-h*.86,h*.03,h*.03);
+}
+function draw(now){
+  const W=cv.clientWidth,H=cv.clientHeight,d=Math.min(devicePixelRatio||1,2);
+  if(cv.width!==Math.round(W*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  g.setTransform(d,0,0,d,0,0);
+  const i=S.sel,b=BIZ[i],s=S.shops[i],L=live[i],ground=H*.86;
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#3f8fe0');sky.addColorStop(1,'#cfe8ff');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  g.fillStyle='#fff3b0';g.beginPath();g.arc(W*.86,H*.16,H*.08,0,7);g.fill();
+  for(let k=0,x=0;x<W;k++){const bw=44+(k*37%40),bh=H*(.22+(k*53%35)/100);g.fillStyle=['#8ea6c8','#a7b7d0','#7d93b5'][k%3];g.fillRect(x,ground-bh-H*.08,bw,bh+H*.08);
+    g.fillStyle='#e8f2ff88';for(let y=ground-bh;y<ground-H*.12;y+=14)for(let wx=x+6;wx<x+bw-8;wx+=12)g.fillRect(wx,y,6,8);x+=bw+4}
+  g.fillStyle='#b9bec8';g.fillRect(0,ground-H*.08,W,H*.14);g.fillStyle='#3d424c';g.fillRect(0,ground+H*.06,W,H);
+  const h=H*.36,sx=W*.04,sw=Math.min(W*.4,190),big=i>=2;
+  if(!s){g.fillStyle='#0009';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font='900 40px sans-serif';g.fillText('🔒',W/2,H*.42);g.font='800 17px sans-serif';g.fillText(b.name+' — '+fmt(b.cost),W/2,H*.62);return}
+  // funcionários atrás do balcão
+  for(let w=0;w<s.staff;w++){const busy=L.busy.some(q=>q.worker===w);person(sx+sw*(.22+w*.28),ground-H*.03+(busy?Math.sin(now/90)*2:0),h,b.color,SKINS[w%4],0,true)}
+  // loja
+  const top=ground-(big?H*.62:H*.52);
+  if(big){g.fillStyle='#f4efe6';g.fillRect(sx-6,top,sw+12,H*.14);g.fillStyle=b.color;g.fillRect(sx-6,top,8,ground-top);g.fillRect(sx+sw-2,top,8,ground-top)}
+  else{g.fillStyle='#555';g.fillRect(sx+6,top+18,4,ground-top-18);g.fillRect(sx+sw-10,top+18,4,ground-top-18)}
+  for(let k=0;k<8;k++){g.fillStyle=k%2?'#fff':b.color;g.beginPath();const x=sx-10+k*(sw+20)/8,y=top+(big?H*.14:8);g.moveTo(x,y);g.lineTo(x+(sw+20)/8,y);g.lineTo(x+(sw+20)/8,y+14);g.arc(x+(sw+20)/16,y+14,(sw+20)/16,0,Math.PI);g.fill()}
+  g.fillStyle='#14161c';g.textAlign='center';g.font='900 '+Math.max(10,sw/15)+'px sans-serif';g.fillText(b.name.toUpperCase(),sx+sw/2,top+(big?H*.09:2));
+  g.fillStyle=b.color;g.beginPath();g.roundRect(sx,ground-H*.17,sw,H*.17,6);g.fill();g.fillStyle='#fff3';g.fillRect(sx,ground-H*.17,sw,5);
+  g.font=H*.1+'px sans-serif';g.fillText(b.ic,sx+sw/2,ground-H*.045);
+  if(!big){g.fillStyle='#1c1c1c';for(const x of[sx+22,sx+sw-22]){g.beginPath();g.arc(x,ground+4,H*.045,0,7);g.fill()}}
+  // fila
+  const start=sx+sw+22,gap=Math.min(h*.55,(W-start-10)/6);
+  L.queue.forEach((c,k)=>{const tx=start+k*gap,cx=c.x*W;const moving=cx>tx+1;c.x=Math.max(tx,cx-W*.006)/W;
+    const x=c.x*W,y=ground+H*.035;person(x,y,h,c.shirt,c.skin,moving?now/80+k:0,false);
+    g.font='14px sans-serif';if(c.vip)g.fillText('👑',x,y-h*1.04);else if(c.wait>13)g.fillText('😠',x,y-h*1.04);
+    const q=L.busy.find(q=>q.c===c);if(q){g.fillStyle='#0008';g.fillRect(x-18,y-h*1.22,36,6);g.fillStyle='#6dff9c';g.fillRect(x-18,y-h*1.22,36*q.t/q.dur,6)}});
+  for(let k=pops.length-1;k>=0;k--){const p=pops[k];p.t+=.016;if(p.t>1){pops.splice(k,1);continue}g.globalAlpha=1-p.t;g.fillStyle=p.vip?'#ffd21e':'#0b7a34';g.font='900 '+(p.vip?22:17)+'px sans-serif';g.fillText(p.txt,start+10,ground-h-p.t*40);g.globalAlpha=1}
+}
+
+/* ---------- telas ---------- */
+let tt=0;
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function render(){
+  const i=S.sel,b=BIZ[i],s=S.shops[i];
+  $('#tabs').innerHTML=BIZ.map((z,k)=>`<button data-sel="${k}" class="${k===i?'on':''} ${S.shops[k]?'':'lock'}">${z.ic} ${S.shops[k]?z.name:'🔒'}</button>`).join('');
+  const on=$('#tabs .on');if(on)$('#tabs').scrollLeft=on.offsetLeft-60;
+  let h='';
+  if(!s)h=`<div class="card"><span class="ic">${b.ic}</span><div class="t">Abrir ${b.name}<small>cada venda a partir de ${fmt(b.price)}</small></div><button data-open="${i}" data-cost="${b.cost}">${fmt(b.cost)}</button></div>`;
+  else h=UPS.map(u=>{const l=s[u.k],c=Math.round(u.cost(b.price,l));return `<div class="card"><span class="ic">${u.ic}</span><div class="t">${u.name} <small>nível ${l}/${u.max} · ${u.desc}</small></div><button data-up="${u.k}" data-cost="${l<u.max?c:''}">${l<u.max?fmt(c):'MÁXIMO'}</button></div>`}).join('');
+  const m=MISSIONS[S.mission];
+  h+=`<h3>🎯 MISSÃO</h3>`+(m?`<div class="card"><span class="ic">🎯</span><div class="t">${m[0]}<small id="mprog"></small></div><button disabled>+${fmt(m[3])}</button></div>`:'<div class="card"><span class="ic">👑</span><div class="t">Você virou o maior empresário da cidade!</div></div>');
+  h+=`<div class="foot"><button id="snd">${S.sound?'🔊 Som ligado':'🔇 Som desligado'}</button><button id="reset">Começar de novo</button></div>`;
+  $('#panel').innerHTML=h;hud();
+}
+function hud(){
+  const i=S.sel,s=S.shops[i];
+  $('#money').textContent=fmt(S.money);
+  const r=S.shops.reduce((a,_,k)=>a+autoRate(k),0);$('#rate').textContent=r?'funcionários: '+fmt(r*60)+' por minuto':'contrate um funcionário para ganhar sozinho';
+  $('#stars').innerHTML='⭐'.repeat(Math.round(S.rep))+`<br><span style="color:#93a0b8">${owned()} de ${BIZ.length} lojas</span>`;
+  const btn=$('#serve');btn.style.display=s?'':'none';
+  if(s){const busy=live[i].busy.some(q=>q.worker<0),has=live[i].queue.some(c=>!c.served);btn.disabled=busy||!has;btn.textContent=busy?'Preparando…':has?`${BIZ[i].ic} ATENDER (${fmt(price(i))})`:'Esperando clientes…'}
+  for(const e of document.querySelectorAll('[data-cost]'))e.disabled=e.dataset.cost===''||S.money<+e.dataset.cost;
+  const m=MISSIONS[S.mission],p=$('#mprog');if(m&&p)p.textContent=fmt(Math.min(m[1](S),m[2])).replace('R$ ','')+' de '+fmt(m[2]).replace('R$ ','');
+}
+const serve=()=>{if(S.shops[S.sel]&&startServe(S.sel,-1)){beep(440,.05,'square');hud()}};
+$('#serve').addEventListener('pointerdown',serve);cv.addEventListener('pointerdown',serve);
+let confirmReset=0;
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.sel!==undefined){S.sel=+d.sel;pops.length=0;render()}
+  else if(d.open!==undefined){const k=+d.open;if(!S.shops[k]&&S.money>=BIZ[k].cost){S.money-=BIZ[k].cost;S.shops[k]=newShop();toast('🎉 '+BIZ[k].name+' inaugurada!');beep(990,.3);render();save()}}
+  else if(d.up){const s=S.shops[S.sel],u=UPS.find(x=>x.k===d.up),c=Math.round(u.cost(BIZ[S.sel].price,s[u.k]));if(s[u.k]<u.max&&S.money>=c){S.money-=c;s[u.k]++;beep(720,.12);render();save()}}
+  else if(t.id==='snd'){S.sound=!S.sound;render();save()}
+  else if(t.id==='reset'){if(Date.now()-confirmReset<3000){try{localStorage.removeItem('vtempresario')}catch(e){}window.onpagehide=null;S=null;location.reload()}else{confirmReset=Date.now();toast('Toque de novo para apagar tudo')}}
+});
+/* ganho enquanto esteve fora: metade, até 2 horas */
+{const away=Math.min(7200,(Date.now()-S.t)/1000),v=S.shops.reduce((a,_,k)=>a+autoRate(k),0)*away*.5;if(away>60&&v>=1){S.money+=v;setTimeout(()=>toast('😎 Enquanto você saiu: +'+fmt(v)),400)}}
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;tick(dt);draw(now);if((acc+=dt)>.15){acc=0;hud()}requestAnimationFrame(loop)}
+setInterval(()=>{if(S)save()},3000);window.onpagehide=()=>{if(S)save()};
+render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
