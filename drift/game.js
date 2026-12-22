@@ -106,63 +106,6 @@ function loft(z0,z1,section,n=80,m=36,exp=4,tumble=0){
     for(let j=0;j<m;j++){const a=base+j,b=base+(j+1)%m;flip?idx.push(c,b,a):idx.push(c,a,b)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;
 }
-function makeCar(id,paint,acc){
-  const [L,W,H,cab]=car(id).shape,g=new THREE.Group();
-  const body=new THREE.MeshPhysicalMaterial({color:paint,metalness:.55,roughness:.32,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.2});
-  const glass=new THREE.MeshPhysicalMaterial({color:acc.tint?0x05070a:0x1d3244,metalness:.9,roughness:.04,envMapIntensity:1.6});
-  const dark=std(0x0d0e11,{roughness:.6}),chrome=std(0xd9dee5,{metalness:1,roughness:.18});
-  const big=id==='picape'?.62:id==='rally'?.52:.47,axle=L/2-.85,y0=big*.75,y1=y0+H*.82,a=big+.09;
-  // corpo (frente em +z): laterais curvas e caixas de roda recortadas
-  const yk=[[-.5,.62],[-.47,.96],[-.32,1.04],[0,.99],[.18,.97],[.34,.84],[.45,.66],[.5,.42]],
-    wk=[[-.5,.86],[-.42,.96],[-.3,1],[-.02,.96],[.26,.99],[.4,.93],[.5,.74]];
-  g.add(new THREE.Mesh(loft(-L/2-.06,L/2+.06,(t,z)=>{const u=t-.5;let yb=y0,yt=y0+(y1-y0)*curveAt(yk,u)+.04;
-    for(const zc of[-axle,axle]){const d=Math.abs(z-zc);if(d<a+.3)yt=Math.max(yt,big+a+.035-(d/(a+.3))**2*.24);if(d<a)yb=Math.max(yb,big+Math.sqrt(a*a-d*d))}
-    return{hw:W/2*curveAt(wk,u),yb:Math.min(yb,yt-.09),yt}},96,40,4.5),body));
-  g.add(box(W*.62,big*.7,L*.9,dark,0,y0+big*.3,0));
-  // cabine: vidros curvos e teto
-  const fast=H<.7,ck=-.25,f=ck+cab*.62,r=ck-cab*.55,top=y1+(fast?.56:.68),rear=id==='picape'?r+.15:r-(fast?.55:.2);
-  const prof=id==='picape'?[[0,0],[.08,.92],[.2,1],[.55,1],[.68,.85],[1,0]]:[[0,0],[.22,.7],[.4,1],[.58,1],[.72,.82],[1,0]];
-  const cabin=t=>({hw:W*.42*(.9+.1*Math.sin(Math.PI*t)),yb:y1-.14,yt:y1+(top-y1)*curveAt(prof,t)+.02});
-  g.add(new THREE.Mesh(loft(rear,f+.3,cabin,60,40,3.4,.24),glass));
-  g.add(new THREE.Mesh(loft(rear+(f+.3-rear)*.3,rear+(f+.3-rear)*.66,t=>{const c=cabin(.3+t*.36);return{hw:c.hw*.79,yb:c.yt-.09,yt:c.yt+.025}},30,36,3.4,.1),body));
-  for(const x of[-1,1]){const col=box(.05,top-y1,.14,body,x*W*.4,(top+y1)/2,ck-.15);g.add(col);
-    g.add(box(.28,.16,.2,body,x*(W/2+.12),y1+.14,f-.05),box(.04,.12,.16,chrome,x*(W/2+.27),y1+.14,f-.05));
-    g.add(box(.02,.05,.28,chrome,x*(W/2+.02),y1-.18,ck-.3))}
-  if(id==='picape')g.add(box(W*.94,.3,L/2+rear-.15,dark,0,y1+.15,(rear-L/2)/2));
-  if(id==='rally')for(const x of[-.6,-.2,.2,.6])g.add(box(.3,.22,.18,std(0xfff6c0,{emissive:0xffe27a,emissiveIntensity:1.2}),x,top+.24,ck+.4));
-  // saias, para-choques, grade, faróis e escapamentos
-  g.add(box(W+.02,.2,L-axle*.2-2.2,dark,0,y0+.04,0),box(W*.92,.22,.3,dark,0,y0+.06,L/2-.06),box(W*.92,.26,.3,dark,0,y0+.08,-L/2+.06));
-  g.add(box(W*.4,.14,.06,dark,0,y0+.24,L/2+.08),box(W*.44,.02,.07,chrome,0,y0+.32,L/2+.08));
-  // chamas do nitro
-  const flames=new THREE.Group();for(const x of[-1,1]){const fl=new THREE.Mesh(new THREE.ConeGeometry(.14,1.1,10,1,true),new THREE.MeshBasicMaterial({color:0x4db2ff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));fl.rotation.x=-Math.PI/2;fl.position.set(x*W*.24,y0+.05,-L/2-.8);flames.add(fl)}flames.visible=false;g.add(flames);g.userData.flames=flames;
-  for(const x of[-1,1]){
-    g.add(box(.46,.11,.1,std(0xffffff,{emissive:0xfff4d0,emissiveIntensity:1.6}),x*W*.31,y1-.34,L/2+.09));
-    g.add(box(.55,.1,.1,std(0x550000,{emissive:0xff1010,emissiveIntensity:1.4}),x*W*.29,y1-.16,-L/2-.1));
-    const ex=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.3,12),chrome);ex.rotation.x=Math.PI/2;ex.position.set(x*W*.24,y0+.05,-L/2-.12);g.add(ex)}
-  g.add(box(.55,.18,.03,std(0xf2f2f2),0,y0+.34,-L/2-.13));
-  // rodas: pneu arredondado, aro com raios e pinça de freio
-  const rim=std(RIMS[acc.rims||'silver'],{metalness:.95,roughness:.22}),tire=std(0x0b0b0c,{roughness:.92}),wheels=[];
-  for(const x of[-1,1])for(const z of[-1,1]){
-    const w=new THREE.Group(),spin=new THREE.Group(),side=x*.2;w.add(spin);
-    const t=new THREE.Mesh(new THREE.TorusGeometry(big-.15,.17,12,28),tire);t.rotation.y=Math.PI/2;t.scale.z=1.35;spin.add(t);
-    const disc=new THREE.Mesh(new THREE.CylinderGeometry(big-.24,big-.24,.08,24),std(0x6d7077,{metalness:.9,roughness:.4}));disc.rotation.z=Math.PI/2;spin.add(disc);
-    const lip=new THREE.Mesh(new THREE.TorusGeometry(big-.19,.035,8,28),rim);lip.rotation.y=Math.PI/2;lip.position.x=side;spin.add(lip);
-    for(let k=0;k<5;k++){const sp=box(.05,(big-.19)*2*.5,.09,rim);const an=k/5*Math.PI*2;sp.position.set(side,Math.cos(an)*(big-.19)/2,Math.sin(an)*(big-.19)/2);sp.rotation.x=an;spin.add(sp)}
-    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.1,12),rim);hub.rotation.z=Math.PI/2;hub.position.x=side;spin.add(hub);
-    w.add(box(.08,.22,.12,std(0xd1231f,{roughness:.4}),x*.1,0,-(big-.3)));
-    w.position.set(x*(W/2-.17),big,z*axle);g.add(w);wheels.push({w,spin,front:z>0,r:big});
-  }
-  if(acc.spoiler){const gt=acc.spoiler==='sp2',y=y1+(gt?.62:.24),m=gt?dark:body,z=-L/2+.3;
-    g.add(box(W*(gt?1.06:.92),.07,gt?.55:.36,m,0,y,z));
-    for(const x of[-1,1]){g.add(box(.07,gt?.55:.2,.14,dark,x*W*.3,y-(gt?.28:.1),z));if(gt)g.add(box(.05,.3,.62,dark,x*W*.53,y,z))}}
-  if(acc.stripes){const m=std(acc.stripes==='white'?0xffffff:0x0c0c0e,{roughness:.35});
-    for(const x of[-.26,.26]){const hood=box(.22,.02,L/2-f-.45,m,x,y1+.05,(L/2+f)/2-.08);hood.rotation.x=.11;g.add(hood);g.add(box(.22,.02,(f+.3-rear)*.28,m,x,top+.05,rear+(f+.3-rear)*.49))}}
-  if(acc.scoop){g.add(box(.7,.14,.75,body,0,y1+.2,L*.24),box(.55,.08,.04,dark,0,y1+.21,L*.24+.39))}
-  if(acc.neon){const n=new THREE.Mesh(new THREE.PlaneGeometry(W*2.1,L*1.35),new THREE.MeshBasicMaterial({color:acc.neon,map:glowTex,transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));n.rotation.x=-Math.PI/2;n.position.y=.13;g.add(n)}
-  g.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
-  const sh=new THREE.Mesh(new THREE.PlaneGeometry(W*1.45,L*1.2),new THREE.MeshBasicMaterial({color:0x000000,map:glowTex,transparent:true,opacity:.55,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.11;g.add(sh);
-  g.userData.wheels=wheels;g.rotation.order='YXZ';return g;
-}
 const glowTex=canvasTex(128,128,(g,w)=>{const r=g.createRadialGradient(64,64,8,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.55,'rgba(255,255,255,.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,w)});
 
 function lights(scene,k,sunColor=0xfff1d8){
@@ -503,7 +446,7 @@ document.addEventListener('click',e=>{
   else if(d.ph)startRace(+d.ph);
   else if(d.tab){tab=d.tab;$$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));previewId=save.car;refreshShow();shop()}
   else if(d.see){previewId=d.see;refreshShow()}
-  else if(d.car){const c=car(d.car);if(!save.cars[c.id]){if(save.money<c.price)return;save.money-=c.price;save.cars[c.id]={paint:PAINTS[1],acc:{},owned:[]}}
+  else if(d.car){const c=car(d.car);if(!save.cars[c.id]){if(save.money<c.price)return;save.money-=c.price;save.cars[c.id]={paint:c.color||PAINTS[5],acc:{...c.stock},owned:Object.values(c.stock||{})}}
     save.car=previewId=c.id;persist();refreshShow();money();shop()}
   else if(d.paint){save.cars[save.car].paint=d.paint;persist();previewId=save.car;refreshShow();shop()}
   else if(d.acc){const a=ACC.find(x=>x.id===d.acc),st=save.cars[save.car];
@@ -532,7 +475,7 @@ function loop(now){
   else if(state==='race'){for(let i=0;i<(window.SPEEDUP||1)&&state==='race';i++)update(window.SPEEDUP?.033:dt);renderer.render(race.tr.scene,camera)}
   else if(state!=='results'){
     if(!(typeof spinHold!=='undefined'&&now<spinHold))showCar.rotation.y+=dt*(state==='garage'?.25:.5);if(camera.near!==.5){resize()}
-    const port=innerWidth<innerHeight,g=state==='garage',dist=port?(g?12.5:13):g?8.4:9.5;
+    const port=innerWidth<innerHeight,g=state==='garage',dist=port?(g?12.5:13):g?7.7:9.5;
     camera.position.set(0,dist*.3,dist);camera.lookAt(0,g?(port?.2:.45):.5,0);
     renderer.render(show,camera)}
   requestAnimationFrame(loop);

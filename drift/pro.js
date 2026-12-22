@@ -14,22 +14,23 @@ const category=c=>c.speed>=69?'S':c.speed>=60?'A':'B';
   const blocks=canvasTex(512,256,g=>{g.fillStyle='#4b4d51';g.fillRect(0,0,512,256);for(let y=0;y<8;y++)for(let x=-1;x<8;x++){const v=92+r()*22|0;g.fillStyle=`rgb(${v},${v},${v+4})`;g.fillRect(x*72+(y%2)*36+2,y*32+2,68,28)}},[4,1.4]);
   const shutter=canvasTex(64,256,g=>{for(let y=0;y<256;y+=14){const gr=g.createLinearGradient(0,y,0,y+14);gr.addColorStop(0,'#777b82');gr.addColorStop(.5,'#4a4e55');gr.addColorStop(1,'#25282d');g.fillStyle=gr;g.fillRect(0,y,64,14)}});
   const plane=(w,h,mat,x,y,z,ry=0,rx=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.set(rx,ry,0,'YXZ');m.receiveShadow=true;show.add(m);return m};
-  plane(44,44,std(0xffffff,{map:concrete,roughness:.62,metalness:.1,envMapIntensity:.45}),0,0,0,0,-Math.PI/2);
-  const wall=std(0xffffff,{map:blocks,roughness:.95,envMapIntensity:.25});
+  plane(44,44,std(0x8a909c,{map:concrete,roughness:.3,metalness:.35,envMapIntensity:.4,transparent:true,opacity:.8}),0,0,0,0,-Math.PI/2);
+  const wall=std(0x4a4d55,{map:blocks,roughness:.95,envMapIntensity:.25});
   plane(34,11,wall,0,5.5,-9);plane(34,11,wall,-13,5.5,4,Math.PI/2);plane(34,11,wall,13,5.5,4,-Math.PI/2);
-  plane(8,6.4,std(0xffffff,{map:shutter,metalness:.6,roughness:.45}),-5.2,3.2,-8.95);
+  plane(8,6.4,std(0x565a62,{map:shutter,metalness:.6,roughness:.45}),-5.2,3.2,-8.95);
   const rubber=std(0x0d0e10,{roughness:.85}),tire=new THREE.TorusGeometry(.7,.3,14,28);
   for(const[x,z,n]of[[7.6,-7,5],[9.3,-6,3],[-10.5,-6.5,4]])for(let i=0;i<n;i++){const t=new THREE.Mesh(tire,rubber);t.rotation.x=Math.PI/2;t.position.set(x,.3+i*.58,z);t.castShadow=true;show.add(t)}
   for(const x of[-4,4]){const l=new THREE.Mesh(new THREE.BoxGeometry(3,.12,.4),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}));l.position.set(x,8,-8.7);show.add(l)}
-  const fill=new THREE.PointLight(0xfff2dd,.6,30);fill.position.set(0,6,3);show.add(fill);
-  show.background=new THREE.Color(0x1a1c20);
+  for(const[col,i,x,y,z]of[[0xfff2dd,.35,0,6,3],[0x2a6bff,1.6,-9,2.5,-5],[0xff2030,1.6,9,2.5,-5]]){const l=new THREE.PointLight(col,i,22);l.position.set(x,y,z);show.add(l)}
+  show.background=new THREE.Color(0x08090c);
+  for(const o of show.children){if(o.isDirectionalLight)o.intensity=1.5;if(o.isHemisphereLight)o.intensity=.3}
 }
 
 /* ---------- miniaturas dos carros (renderizadas dos próprios modelos) ---------- */
 const thumbs={},thumbScene=new THREE.Scene(),thumbCam=new THREE.PerspectiveCamera(30,200/110,.1,60);
 lights(thumbScene,1);thumbScene.environment=show.environment;thumbScene.background=new THREE.Color(0xdfe3e8);thumbCam.position.set(6.2,2.9,6.6);thumbCam.lookAt(0,.45,0);
 function thumb(id){
-  const st=save.cars[id]||{paint:PAINTS[CARS.findIndex(c=>c.id===id)%PAINTS.length],acc:{}},key=id+st.paint+JSON.stringify(st.acc);
+  const st=save.cars[id]||{paint:car(id).color||PAINTS[CARS.findIndex(c=>c.id===id)%PAINTS.length],acc:car(id).stock||{}},key=id+st.paint+JSON.stringify(st.acc);
   if(thumbs[key])return thumbs[key];
   const m=makeCar(id,st.paint,st.acc);m.rotation.y=-.25;thumbScene.add(m);
   const pr=renderer.getPixelRatio();renderer.setPixelRatio(1);renderer.setSize(200,110,false);renderer.render(thumbScene,thumbCam);
@@ -112,4 +113,10 @@ function drawGauge(me){
 }
 /* o carro aparece de três quartos, como numa vitrine */
 const baseShow=refreshShow;
-refreshShow=function(){const ry=showCar?showCar.rotation.y:-.95;baseShow();showCar.rotation.y=ry};
+let mirror=null;
+refreshShow=function(){const ry=showCar?showCar.rotation.y:-.95;baseShow();showCar.rotation.y=ry;
+  if(mirror)show.remove(mirror);mirror=showCar.clone(true);mirror.scale.y=-1;
+  const drop=[];mirror.traverse(o=>{if(o.isMesh&&o.material.transparent)drop.push(o)});for(const o of drop)o.parent.remove(o);show.add(mirror);
+  showCar.onMirror=mirror};
+/* o reflexo gira junto com o carro */
+show.onBeforeRender=()=>{if(mirror&&showCar)mirror.rotation.y=showCar.rotation.y};
