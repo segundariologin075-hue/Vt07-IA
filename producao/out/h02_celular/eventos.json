@@ -1,0 +1,128 @@
+{
+ "total": 16.0,
+ "eventos": [
+  {
+   "t": 0.15,
+   "tipo": "engine",
+   "args": [
+    2.3
+   ]
+  },
+  {
+   "t": 2.046,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 2.196,
+   "tipo": "crash",
+   "args": []
+  },
+  {
+   "t": 2.746,
+   "tipo": "horn",
+   "args": [
+    0.5,
+    0.4,
+    -0.3
+   ]
+  },
+  {
+   "t": 3.546,
+   "tipo": "horn",
+   "args": [
+    0.35,
+    0.3,
+    0.4
+   ]
+  },
+  {
+   "t": 4.579,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 4.879,
+   "tipo": "murmur",
+   "args": [
+    1.5
+   ]
+  },
+  {
+   "t": 6.772,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 7.672,
+   "tipo": "whistle",
+   "args": []
+  },
+  {
+   "t": 8.945,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 8.945,
+   "tipo": "boom",
+   "args": []
+  },
+  {
+   "t": 9.045,
+   "tipo": "clicks",
+   "args": [
+    7
+   ]
+  },
+  {
+   "t": 10.495,
+   "tipo": "ding",
+   "args": [
+    1568,
+    0.35
+   ]
+  },
+  {
+   "t": 12.145,
+   "tipo": "whoosh"
+  },
+  {
+   "t": 12.345,
+   "tipo": "screech",
+   "args": [
+    0.9
+   ]
+  },
+  {
+   "t": 13.445,
+   "tipo": "ding",
+   "args": [
+    1318,
+    0.3
+   ]
+  }
+ ],
+ "planos": [
+  {
+   "t": 0.15,
+   "nome": "motorista_smug"
+  },
+  {
+   "t": 2.046,
+   "nome": "acidente"
+  },
+  {
+   "t": 4.579,
+   "nome": "rodap0"
+  },
+  {
+   "t": 6.772,
+   "nome": "chefe_revela"
+  },
+  {
+   "t": 8.945,
+   "nome": "placa_close_k"
+  },
+  {
+   "t": 12.145,
+   "nome": "chefe_final"
+  }
+ ]
+}
