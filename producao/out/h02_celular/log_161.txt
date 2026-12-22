@@ -4,8 +4,3 @@
   m=bpy.data.materials.new("t"); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links
 /home/user/Vt07-IA/producao/cena.py:27: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m=bpy.data.materials.new("m"); m.use_nodes=True; b=m.node_tree.nodes["Principled BSDF"]
-00:04.493  image.read       | ERROR IMB_load_image_from_file_descriptor: couldn't get mapping for "/home/user/Vt07-IA/producao/assets/placa_1.png"
-00:31.999  render           | Saved: '/home/user/Vt07-IA/producao/render/h02_celular/f_0161.png'
-00:58.999  render           | Saved: '/home/user/Vt07-IA/producao/render/h02_celular/f_0163.png'
-01:42.362  render           | Saved: '/home/user/Vt07-IA/producao/render/h02_celular/f_0165.png'
-02:19.680  render           | Saved: '/home/user/Vt07-IA/producao/render/h02_celular/f_0167.png'
