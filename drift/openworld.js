@@ -357,3 +357,17 @@ for(const[ev,v]of[['keydown',1],['keyup',0]])addEventListener(ev,e=>{if(e.key===
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(state==='race')openSettings();else if(state==='settings')go(settingsFrom)}
   if(e.key==='f'||e.key==='F'){const d=document.documentElement;document.fullscreenElement?document.exitFullscreen():d.requestFullscreen&&d.requestFullscreen().catch(()=>{})}});
 go('menu');
+
+/* ---------- setinhas: o dedo pode deslizar de uma para a outra ---------- */
+{
+  const[left,right]=['bl','br'].map(id=>{const old=$('#'+id),el=old.cloneNode(true);old.replaceWith(el);return el}),fingers=new Map();
+  const apply=()=>{const s=[...fingers.values()],l=s.includes('l'),r=s.includes('r');keys.l=+l;keys.r=+r;left.classList.toggle('on',l);right.classList.toggle('on',r)};
+  // o lado vale pela posição do dedo em relação ao meio das duas setinhas
+  const side=e=>{const a=left.getBoundingClientRect(),b=right.getBoundingClientRect();return e.clientX<(a.left+a.right+b.left+b.right)/4?'l':'r'};
+  for(const el of[left,right]){
+    el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);fingers.set(e.pointerId,side(e));apply()});
+    el.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId)){fingers.set(e.pointerId,side(e));apply()}});
+    for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{if(fingers.delete(e.pointerId))apply()});
+  }
+  addEventListener('blur',()=>{fingers.clear();for(const k in keys)keys[k]=0;apply();$$('.pad').forEach(p=>p.classList.remove('on'))});
+}
