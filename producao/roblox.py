@@ -106,14 +106,14 @@ def make_char(name,spec):
     def plane(img,w,h,loc,parent,emit=.45,target=None):
         bpy.ops.mesh.primitive_grid_add(x_subdivisions=20,y_subdivisions=20,size=1); o=bpy.context.object; o.scale=(w,h,1); o.rotation_euler=(math.pi/2,0,0); o.data.materials.append(texmat(img,emit)); o.parent=parent; o.location=loc; parts.append(o)
         if target is not None:
-            sw=o.modifiers.new("sw","SHRINKWRAP"); sw.target=target; sw.wrap_method='PROJECT'; sw.use_project_z=True; sw.use_negative_direction=True; sw.use_positive_direction=False; sw.offset=.004
+            sw=o.modifiers.new("sw","SHRINKWRAP"); sw.target=target; sw.wrap_method='PROJECT'; sw.use_project_z=True; sw.use_negative_direction=True; sw.use_positive_direction=True; sw.offset=.004
         return o
     if P["outfit"]=="vest":
         vm=MB(); vm.box(-.745,.745,-.385,.385,.02,1.4); vest=reg(vm.build("colete",mat(P["shirt"],.5,0),(0,0,0),0,.2,smooth=True,segs=6),loc=(0,0,1.4))
         plane(tt,1.49,1.38,(0,-.5,.72),torso,target=vest)
     elif P["outfit"]=="dress":
         plane(tt,1.4,1.4,(0,-.5,.7),torso,target=torso)
-    else: plane(tt,1.4,1.4,(0,-.5,.7),torso,target=torso)
+    else: plane(tt,1.36,1.36,(0,-.5,.7),torso,target=torso)
     # braços
     sleeve=mat(P.get("sleeve",P["shirt"] if P["outfit"]!="vest" else (250,250,250)),.75)
     for nm,sx in(("armL",-1),("armR",1)):
