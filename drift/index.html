@@ -47,6 +47,22 @@ button{font:inherit;color:#fff;cursor:pointer}
 #quit,#cam{position:absolute;left:10px;top:92px;pointer-events:auto;padding:6px 10px;font-size:12px}#cam{left:70px}
 table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px solid var(--l)}tr.me{color:#ffd23c;font-weight:800}
 #results{justify-content:center}#results .panel{max-width:440px;width:100%;margin:0 auto}
+#pause{position:absolute;left:176px;top:92px;pointer-events:auto;padding:6px 10px;font-size:12px}
+#settings h3{margin:14px 0 8px;font-size:15px;color:#5aa2ff}#settings h3:first-child{margin-top:0}
+.opts{display:flex;gap:8px;flex-wrap:wrap}.opts .btn{flex:1;font-size:14px;padding:10px}
+#settings small{color:var(--m);display:block;margin-top:6px}input[type=range]{width:100%;accent-color:var(--blue);touch-action:none}
+.line{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}.line .btn{padding:8px 14px;margin-left:6px}
+.pad{transform:scale(var(--s,1))}
+#hud[data-ctrl=wheel] #bl,#hud[data-ctrl=wheel] #br{display:none}
+#swheel{display:none;left:26px;bottom:26px;width:140px;height:140px;background:none;border:0}
+#swheel svg{pointer-events:none}#hud[data-ctrl=wheel] #swheel{display:grid}
+#gu,#gd{display:none;width:62px;height:62px;bottom:112px;border-color:#6dff9c}#gu{left:104px}#gd{left:30px}
+#hud.manual #gu,#hud.manual #gd{display:grid}#hud[data-ctrl=wheel] #gu,#hud[data-ctrl=wheel] #gd{bottom:184px}
+#hud.swap #bl{left:auto;right:104px}#hud.swap #br{left:auto;right:14px}#hud.swap #swheel{left:auto;right:26px}
+#hud.swap #bd{right:auto;left:14px}#hud.swap #bn{right:auto;left:118px}#hud.swap #bb{right:auto;left:24px}
+#hud.swap #gu{left:auto;right:30px}#hud.swap #gd{left:auto;right:104px}
+#tach{position:absolute;right:10px;top:136px;width:120px;display:flex;align-items:center;gap:8px}#tach b{font-size:30px;text-shadow:0 2px 6px #000}
+#tach div{flex:1;height:10px;background:#0008;border-radius:6px;overflow:hidden}#tach i{display:block;height:100%;width:0;background:#6dff9c}#tach.red i{background:#ff3b30}
 </style>
 </head>
 <body>
@@ -57,8 +73,9 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
   <div class="col">
     <button class="btn go" data-go="phases">🏁 CORRER</button>
     <button class="btn" data-go="garage">🔧 GARAGEM</button>
+    <button class="btn" id="openset">⚙️ Configurações</button>
     <button class="btn" id="help">❔ Como jogar</button>
-    <div class="panel" id="helptxt" hidden>O carro acelera sozinho. Use ◀ ▶ para virar, segure <b>DRIFT</b> na curva para derrapar e ganhar dinheiro extra, <b>NITRO</b> para disparar e <b>FREIO</b> para reduzir. O botão 📷 troca entre a câmera atrás do carro e a primeira pessoa. No teclado: setas, espaço (drift), Shift (nitro), C (câmera). Chegue entre os 3 primeiros para liberar a próxima fase. Deitar o celular dá uma visão melhor.</div>
+    <div class="panel" id="helptxt" hidden>O carro acelera sozinho. Vire com as setinhas ◀ ▶ ou com o volante (escolha em ⚙️ Configurações), segure <b>DRIFT</b> na curva para derrapar e ganhar dinheiro extra, <b>NITRO</b> para disparar e <b>FREIO</b> para reduzir. O botão 📷 troca entre a câmera atrás do carro e a primeira pessoa. No teclado: setas, espaço (drift), Shift (nitro), C (câmera). Chegue entre os 3 primeiros para liberar a próxima fase. Deitar o celular dá uma visão melhor.</div>
   </div>
 </div>
 
@@ -81,13 +98,36 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" id="next">Próxima corrida</button><button class="btn" data-go="garage">Garagem</button><button class="btn" data-go="menu">Menu</button></div></div>
 </div>
 
+<div class="screen" id="settings">
+  <div class="top"><button class="btn" id="setback">← Voltar</button><div class="logo" style="font-size:18px">CONFIGURAÇÕES</div></div>
+  <div class="panel">
+    <h3>Câmbio</h3>
+    <div class="opts"><button class="btn" data-opt="gear:auto">Automático</button><button class="btn" data-opt="gear:manual">Manual</button></div>
+    <small>No manual você passa a marcha com ▲ e ▼ (teclado: E e Q).</small>
+    <h3>Tipo de controle</h3>
+    <div class="opts"><button class="btn" data-opt="ctrl:buttons">Setas ◀ ▶</button><button class="btn" data-opt="ctrl:wheel">Volante</button></div>
+    <h3>Lado dos botões</h3>
+    <div class="opts"><button class="btn" data-opt="swap:false">Direção à esquerda</button><button class="btn" data-opt="swap:true">Direção à direita</button></div>
+    <h3>Tamanho dos botões</h3><input type="range" id="size" min="75" max="130" step="5">
+    <h3>Som</h3>
+    <div class="opts"><button class="btn" data-opt="sound:true">Ligado</button><button class="btn" data-opt="sound:false">Desligado</button></div>
+    <label>Volume</label><input type="range" id="vol" min="0" max="100" step="5">
+    <div class="line">Motor <span><button class="btn" data-opt="engine:true">Sim</button><button class="btn" data-opt="engine:false">Não</button></span></div>
+    <div class="line">Pneu, nitro e efeitos <span><button class="btn" data-opt="fx:true">Sim</button><button class="btn" data-opt="fx:false">Não</button></span></div>
+    <div class="line">Música <span><button class="btn" data-opt="music:true">Sim</button><button class="btn" data-opt="music:false">Não</button></span></div>
+  </div>
+</div>
+
 <div id="hud">
   <div id="info"></div><canvas id="mini" width="240" height="240"></canvas><div id="drift"></div><div id="center"></div>
-  <button class="btn" id="quit">Sair</button><button class="btn" id="cam">📷 Câmera</button>
+  <button class="btn" id="quit">Sair</button><button class="btn" id="cam">📷 Câmera</button><button class="btn" id="pause">⚙️</button>
+  <div id="tach"><b id="gear">1</b><div><i id="rpm"></i></div></div>
+  <div id="swheel" class="pad" aria-label="volante"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="42" fill="none" stroke="#14161c" stroke-width="13"/><circle cx="50" cy="50" r="48.5" fill="none" stroke="#fff6" stroke-width="1.5"/><path d="M10 50H38M62 50H90M50 62V90" stroke="#c9d1de" stroke-width="7"/><circle cx="50" cy="50" r="13" fill="#1e7bff" stroke="#fff" stroke-width="2"/><rect x="46" y="2" width="8" height="12" fill="#ff8a1e"/></svg></div><div class="pad" id="gu">▲</div><div class="pad" id="gd">▼</div>
   <div class="pad" id="bl">◀</div><div class="pad" id="br">▶</div><div class="pad" id="bn">NITRO</div><div class="pad" id="bd">DRIFT</div><div class="pad" id="bb">FREIO</div>
 </div>
 
 <script src="three.min.js"></script>
 <script src="game.js"></script>
+<script src="settings.js"></script>
 </body>
 </html>

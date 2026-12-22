@@ -309,7 +309,7 @@ function placeCamera(me,dt){
 function disposeScene(sc){sc.traverse(o=>{if(o.geometry&&o.geometry!==skidGeo&&o.geometry!==puffGeo)o.geometry.dispose();
   for(const m of[].concat(o.material||[])){for(const k of['map','emissiveMap'])if(m[k]&&m[k]!==glowTex)m[k].dispose();m.dispose()}});if(sc.environment)sc.environment.dispose()}
 let race=null,state='menu';
-const keys={l:0,r:0,d:0,n:0,b:0};
+const keys={l:0,r:0,d:0,n:0,b:0,a:0};
 function startRace(i){
   if(race)disposeScene(race.tr.scene);
   const ph=PHASES[i],tr=buildTrack(ph),rand=rng(ph.seed+5),names=['Você','Rafa','Bia','Duda','Léo'],racers=[];
@@ -336,15 +336,16 @@ function aiInput(c){
 function stepCar(c,inp,dt){
   const {tr,racers}=race,env=tr.env,surf=clamp(env.grip+c.s.surface,0,1);
   c.steer+=(inp.steer-c.steer)*Math.min(1,dt*9);
-  const sp=c.vel.length(),turnK=clamp(sp/14,0,1)*(1-clamp(sp/220,0,.3));
+  const sp=c.vel.length(),turnK=Math.max(clamp(sp/14,0,1),sp>.5?.35:0)*(1-clamp(sp/220,0,.3));
   c.h-=c.steer*c.s.turn*(inp.drift?1.35:1)*turnK*dt;
   const fx=Math.sin(c.h),fz=Math.cos(c.h),rx=-fz,rz=fx;
   let vf=c.vel.x*fx+c.vel.z*fz,vl=c.vel.x*rx+c.vel.z*rz;
   const off=Math.abs((c.pos.x-tr.P[c.idx].x)*tr.S[c.idx].x+(c.pos.z-tr.P[c.idx].z)*tr.S[c.idx].z)>HALF+1;
   let max=c.s.speed*(inp.limit||1)*(off?.55:1);
   const boosting=inp.nitro&&c.nitro>0.01;if(boosting){max*=1.3;c.nitro=Math.max(0,c.nitro-dt/(2.5*c.s.nitro))}else c.nitro=Math.min(1,c.nitro+dt/14);
+  let pull=1;if(c.me){const g=gearbox(c,vf,max,boosting,dt);max=g.max;pull=g.pull}
   if(inp.brake)vf=Math.max(0,vf-34*surf*dt);
-  else if(vf<max)vf=Math.min(max,vf+c.s.acc*(boosting?2:1)*(.6+.4*surf)*dt);
+  else if(vf<max)vf=Math.min(max,vf+c.s.acc*pull*(boosting?2:1)*(.6+.4*surf)*dt);
   else vf-=(vf-max)*Math.min(1,dt*1.8);
   const grip=(inp.drift?1.5:c.s.grip)*surf*surf;
   const kept=vl*Math.exp(-grip*dt);if(!inp.brake)vf+=Math.min(Math.abs(vl-kept)*.45,Math.max(0,max-vf));vl=kept;
@@ -382,9 +383,10 @@ function update(dt){
   const r=race;r.t+=dt;const me=r.racers[0],goal=r.ph.laps*N;
   const counting=r.t<0;
   $('#center').textContent=counting?Math.ceil(r.t*-1):r.t<.8?'VAI!':'';
+  const beat=counting?Math.ceil(-r.t):0;if(beat!==r.beat&&beat<=3){SFX.beep(beat===0);r.beat=beat}
   for(const c of r.racers){
     if(counting){c.mesh.position.copy(c.pos);c.mesh.rotation.y=c.h;continue}
-    const inp=c.me&&!c.done&&!window.AUTO?{steer:keys.r-keys.l,drift:!!keys.d,brake:!!keys.b,nitro:!!keys.n}:aiInput(c);
+    const inp=c.me&&!c.done&&!window.AUTO?{steer:clamp(keys.r-keys.l+keys.a,-1,1),drift:!!keys.d,brake:!!keys.b,nitro:!!keys.n}:aiInput(c);
     if(c.done)inp.limit=.4;
     stepCar(c,inp,dt);
     if(!c.done&&c.prog>=goal)c.done=r.t;
@@ -398,6 +400,8 @@ function update(dt){
   r.tr.sun.position.set(me.pos.x+30,55,me.pos.z+18);r.tr.sun.target.position.copy(me.pos);r.tr.dome.position.set(camera.position.x,0,camera.position.z);
   const order=ranking(),place=order.indexOf(me)+1,lap=clamp(Math.floor(me.prog/N)+1,1,r.ph.laps);
   $('#info').innerHTML=`${place}º / 5<small>Volta ${lap}/${r.ph.laps}<br>${Math.round(sp*3.6)} km/h · Nitro ${Math.round(me.nitro*100)}%</small>`;
+  $('#gear').textContent=me.gear||1;const rpm=me.rpm||.12;$('#rpm').style.width=Math.min(100,rpm*100)+'%';$('#tach').classList.toggle('red',rpm>.92);
+  SFX.frame({rpm:counting?(keys.n?.6:.15):rpm,slip:me.slip,speed:sp,nitro:!!keys.n&&me.nitro>.01&&!counting,rain:r.ph.env==='chuva'});
   minimap();
   if(me.done){r.finish+=dt;$('#center').textContent='🏁 '+place+'º';if(r.finish>2)endRace()}
 }
@@ -425,7 +429,7 @@ function endRace(){
 let tab='cars';
 function money(){$$('.money').forEach(e=>e.textContent='$ '+save.money.toLocaleString('pt-BR'))}
 function go(s){
-  state=s;$$('.screen').forEach(e=>e.classList.toggle('on',e.id===s));$('#hud').classList.toggle('on',s==='race');
+  state=s;if(s!=='race'&&typeof SFX!=='undefined')SFX.frame(null);$$('.screen').forEach(e=>e.classList.toggle('on',e.id===s));$('#hud').classList.toggle('on',s==='race');
   for(const k in keys)keys[k]=0;$$('.pad').forEach(p=>p.classList.remove('on'));$('#drift').textContent='';$('#center').textContent='';
   money();
   if(s==='phases')phaseList();
@@ -477,7 +481,8 @@ addEventListener('contextmenu',e=>e.preventDefault());
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(state==='race'){for(let i=0;i<(window.SPEEDUP||1)&&state==='race';i++)update(window.SPEEDUP?.033:dt);renderer.render(race.tr.scene,camera)}
+  if(state==='settings'&&settingsFrom==='race'){renderer.render(race.tr.scene,camera)}
+  else if(state==='race'){for(let i=0;i<(window.SPEEDUP||1)&&state==='race';i++)update(window.SPEEDUP?.033:dt);renderer.render(race.tr.scene,camera)}
   else if(state!=='results'){
     showCar.rotation.y+=dt*.6;if(camera.near!==.5){resize()}
     const port=innerWidth<innerHeight,g=state==='garage',dist=port?13:g?8.6:9.5;
@@ -485,4 +490,3 @@ function loop(now){
     renderer.render(show,camera)}
   requestAnimationFrame(loop);
 }
-go('menu');requestAnimationFrame(loop);
