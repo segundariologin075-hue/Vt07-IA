@@ -69,7 +69,7 @@ function gearbox(c,vf,max,boost,dt){
 function applyControls(){
   const h=$('#hud'),o=opt();h.dataset.ctrl=o.ctrl;h.classList.toggle('swap',o.swap);h.classList.toggle('manual',o.gear==='manual');
   // em tela estreita o tamanho é limitado para os botões não ficarem um em cima do outro
-  h.style.setProperty('--s',Math.min(o.size/100,Math.max(1,innerWidth/390),o.swap?Math.max(1,(innerHeight-128)/192):9));
+  h.style.setProperty('--s',Math.min(o.size/100,Math.max(1,innerWidth/390),o.swap?Math.max(1,(innerHeight-128)/174):9));
 }
 function paintSettings(){
   const o=opt();
