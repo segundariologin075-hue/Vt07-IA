@@ -298,4 +298,4 @@ if FR:
     for frn in FR.split(","):
         sc.frame_set(int(frn)); sc.render.filepath=HERE+"/render/"+(STORY or "")+"/f_%04d"%int(frn); bpy.ops.render.render(write_still=True)
 else:
-    sc.frame_start,sc.frame_end=f0,f1; sc.frame_step=int(os.environ.get('STEP',1)); bpy.ops.render.render(animation=True)
+    sc.render.use_overwrite=(not os.environ.get('RESUME')); sc.frame_start,sc.frame_end=f0,f1; sc.frame_step=int(os.environ.get('STEP',1)); bpy.ops.render.render(animation=True)
