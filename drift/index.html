@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VT DRIFT</title>
+<meta name="claude:search" content="Jogo 3D de corrida de drift no navegador, com 5 pilotos, fases com sol, chuva, neve, lama, deserto e cidade à noite, e garagem para comprar carros, pintar e colocar acessórios. Controles de toque e teclado.">
+<style>
+:root{--blue:#1e7bff;--o:#ff8a1e;--p:#0d121bee;--l:#27344a;--m:#93a0b8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070b;color:#fff;font-family:system-ui,Roboto,Arial,sans-serif;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:#fff;cursor:pointer}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;padding:12px;gap:10px}
+.screen.on{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:900;font-size:26px;letter-spacing:2px;font-style:italic}.logo b{color:var(--o)}
+.money{background:var(--p);border:1px solid var(--l);border-radius:99px;padding:7px 14px;font-weight:800;color:#6dff9c}
+.btn{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:12px 18px;font-weight:700}
+.btn.go{background:linear-gradient(90deg,#ff8a1e,#ff5a1e);border:0;font-size:18px}
+.btn.on{border-color:var(--blue);background:#12366e}
+.btn:disabled{opacity:.45}
+.panel{background:var(--p);border:1px solid var(--l);border-radius:18px;padding:12px;overflow-y:auto;touch-action:pan-y;min-height:0}
+#menu{justify-content:space-between}
+#menu .col{display:flex;flex-direction:column;gap:10px;max-width:420px;width:100%;margin:0 auto}
+#phases .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{border:1px solid var(--l);border-radius:14px;padding:12px;text-align:left;font-weight:800;min-height:92px}
+.ph small{display:block;font-weight:500;opacity:.85;margin-top:4px}
+#garage .spacer{flex:1;min-height:120px}
+#garage .panel{max-height:52%}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs .btn{flex:1;padding:9px 4px;font-size:14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--l);padding:9px 2px}
+.item small{display:block;color:var(--m);font-size:12px}
+.item .btn{padding:8px 12px;font-size:13px;white-space:nowrap}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff3}.sw.on{border-color:#fff;box-shadow:0 0 12px #fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px}
+#hud{position:fixed;inset:0;display:none;pointer-events:none}#hud.on{display:block}
+#info{position:absolute;left:10px;top:10px;font-weight:900;font-size:22px;text-shadow:0 2px 6px #000}
+#info small{display:block;font-size:14px}
+#mini{position:absolute;right:10px;top:10px;width:120px;height:120px;background:#0006;border-radius:14px}
+#center{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:900;font-size:54px;text-shadow:0 3px 12px #000}
+#drift{position:absolute;left:0;right:0;top:15%;text-align:center;font-weight:900;font-size:24px;color:#ffd23c;text-shadow:0 2px 8px #000}
+.pad{position:absolute;pointer-events:auto;width:76px;height:76px;border-radius:50%;background:#0d121baa;border:2px solid #fff5;display:grid;place-items:center;font-weight:900;font-size:15px;touch-action:none}
+.pad.on{background:#1e7bffcc}
+#bl{left:14px;bottom:22px;font-size:30px}#br{left:104px;bottom:22px;font-size:30px}
+#bd{right:14px;bottom:22px;width:92px;height:92px;border-color:var(--o)}#bn{right:118px;bottom:22px}#bb{right:24px;bottom:128px;width:64px;height:64px;font-size:12px}
+#quit{position:absolute;left:10px;top:92px;pointer-events:auto;padding:6px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px solid var(--l)}tr.me{color:#ffd23c;font-weight:800}
+#results{justify-content:center}#results .panel{max-width:440px;width:100%;margin:0 auto}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="screen on" id="menu">
+  <div class="top"><div class="logo">VT <b>DRIFT</b></div><div class="money"></div></div>
+  <div class="col">
+    <button class="btn go" data-go="phases">🏁 CORRER</button>
+    <button class="btn" data-go="garage">🔧 GARAGEM</button>
+    <button class="btn" id="help">❔ Como jogar</button>
+    <div class="panel" id="helptxt" hidden>O carro acelera sozinho. Use ◀ ▶ para virar, segure <b>DRIFT</b> na curva para derrapar e ganhar dinheiro extra, <b>NITRO</b> para disparar e <b>FREIO</b> para reduzir. No teclado: setas, espaço (drift), Shift (nitro). Chegue entre os 3 primeiros para liberar a próxima fase. Deitar o celular dá uma visão melhor.</div>
+  </div>
+</div>
+
+<div class="screen" id="phases">
+  <div class="top"><button class="btn" data-go="menu">← Voltar</button><div class="money"></div></div>
+  <div class="panel"><div class="grid" id="phlist"></div></div>
+</div>
+
+<div class="screen" id="garage">
+  <div class="top"><button class="btn" data-go="menu">← Voltar</button><div class="money"></div></div>
+  <div class="spacer"></div>
+  <div class="panel">
+    <div class="tabs"><button class="btn on" data-tab="cars">Carros</button><button class="btn" data-tab="paint">Pintura</button><button class="btn" data-tab="acc">Acessórios</button></div>
+    <div id="shop"></div>
+  </div>
+</div>
+
+<div class="screen" id="results">
+  <div class="panel"><h2 id="rtitle" style="margin:4px 0 10px"></h2><table id="rtable"></table><p id="rmoney"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" id="next">Próxima corrida</button><button class="btn" data-go="garage">Garagem</button><button class="btn" data-go="menu">Menu</button></div></div>
+</div>
+
+<div id="hud">
+  <div id="info"></div><canvas id="mini" width="240" height="240"></canvas><div id="drift"></div><div id="center"></div>
+  <button class="btn" id="quit">Sair</button>
+  <div class="pad" id="bl">◀</div><div class="pad" id="br">▶</div><div class="pad" id="bn">NITRO</div><div class="pad" id="bd">DRIFT</div><div class="pad" id="bb">FREIO</div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
