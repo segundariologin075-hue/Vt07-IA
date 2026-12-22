@@ -97,9 +97,9 @@ def make_char(name,spec):
     def reg(o,parent=rig,loc=(0,0,0)):
         o.parent=parent; o.location=loc; parts.append(o); return o
     # torso (origem no quadril)
-    tm=MB(); tm.box(-.7,.7,-.35,.35,0,1.4)
-    if P["outfit"]=="hoodie": tm.box(-.5,.5,.12,.5,.8,1.55)
-    if P["outfit"]=="dress": tm.box(-.82,.82,-.46,.46,-.62,.12)
+    tm=MB(); tm.box(-.55,.55,-.3,.3,0,1.4)
+    if P["outfit"]=="hoodie": tm.box(-.4,.4,.1,.42,.8,1.55)
+    if P["outfit"]=="dress": tm.box(-.66,.66,-.4,.4,-.62,.12)
     shirtmats=[shirt] if P["outfit"]!="overalls" else [mat(P["acc"],.75)]
     torso=reg(tm.build("torso",shirtmats,(0,0,0),0,.2,smooth=True,segs=6),loc=(0,0,1.4)); J["torso"]=torso
     tt=f"{A}/rb_{name}_torso.png"; torso_tex(tt,P["outfit"],P["shirt"],P.get("acc",(255,255,255)))
@@ -109,22 +109,22 @@ def make_char(name,spec):
             sw=o.modifiers.new("sw","SHRINKWRAP"); sw.target=target; sw.wrap_method='PROJECT'; sw.use_project_z=True; sw.use_negative_direction=True; sw.use_positive_direction=True; sw.offset=.004
         return o
     if P["outfit"]=="vest":
-        vm=MB(); vm.box(-.745,.745,-.385,.385,.02,1.4); vest=reg(vm.build("colete",mat(P["shirt"],.5,0),(0,0,0),0,.2,smooth=True,segs=6),loc=(0,0,1.4))
-        plane(tt,1.49,1.38,(0,-.5,.72),torso,target=vest)
+        vm=MB(); vm.box(-.595,.595,-.335,.335,.02,1.4); vest=reg(vm.build("colete",mat(P["shirt"],.5,0),(0,0,0),0,.2,smooth=True,segs=6),loc=(0,0,1.4))
+        plane(tt,1.19,1.38,(0,-.5,.72),torso,target=vest)
     elif P["outfit"]=="dress":
-        plane(tt,1.4,1.4,(0,-.5,.7),torso,target=torso)
-    else: plane(tt,1.36,1.36,(0,-.5,.7),torso,target=torso)
+        plane(tt,1.12,1.4,(0,-.5,.7),torso,target=torso)
+    else: plane(tt,1.09,1.36,(0,-.5,.7),torso,target=torso)
     # braços
     sleeve=mat(P.get("sleeve",P["shirt"] if P["outfit"]!="vest" else (250,250,250)),.75)
     for nm,sx in(("armL",-1),("armR",1)):
-        am=MB(); am.box(-.35,.35,-.35,.35,-.72,0,0); am.box(-.35,.35,-.35,.35,-1.4,-.72,0 if longs else 1)
-        arm=reg(am.build(nm,[sleeve,skin],(0,0,0),0,.17,smooth=True,segs=5),loc=(sx*1.05,0,2.8)); J[nm]=arm
+        am=MB(); am.box(-.25,.25,-.25,.25,-.72,0,0); am.box(-.25,.25,-.25,.25,-1.4,-.72,0 if longs else 1)
+        arm=reg(am.build(nm,[sleeve,skin],(0,0,0),0,.17,smooth=True,segs=5),loc=(sx*.82,0,2.8)); J[nm]=arm
     # pernas
     for nm,sx in(("legL",-1),("legR",1)):
         lm=MB(); short=P.get("shorts",False); dress=P["outfit"]=="dress"
-        lm.box(-.35,.35,-.35,.35,-.6,0,0); lm.box(-.35,.35,-.35,.35,-1.12,-.6,1); lm.box(-.355,.355,-.46,.355,-1.4,-1.12,2)
+        lm.box(-.26,.26,-.26,.26,-.6,0,0); lm.box(-.26,.26,-.26,.26,-1.12,-.6,1); lm.box(-.265,.265,-.38,.265,-1.4,-1.12,2)
         mats=[skin if dress else pants, skin if (short or dress) else pants, shoe]
-        leg=reg(lm.build(nm,mats,(0,0,0),0,.15,smooth=True,segs=5),loc=(sx*.35,0,1.4)); J[nm]=leg
+        leg=reg(lm.build(nm,mats,(0,0,0),0,.15,smooth=True,segs=5),loc=(sx*.27,0,1.4)); J[nm]=leg
     # cabeça
     hm=MB(); hm.box(-.4,.4,-.4,.4,0,.8); head=reg(hm.build("head",[skin],(0,0,0),0,.25,smooth=True,segs=7),loc=(0,0,2.8)); J["head"]=head
     # cabelo / acessórios

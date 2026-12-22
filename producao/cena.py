@@ -225,7 +225,7 @@ for nn in("0","1","2","10","30"):
 # ---------- personagens estilo Roblox (3D) ----------
 import roblox as R, personagens as PS
 CHARS={n:R.make_char(n,sp) for n,sp in PS.SPECS.items()}
-for ch in CHARS.values(): ch["J"]["head"].scale=(1.25,1.25,1.25)
+for ch in CHARS.values(): ch["J"]["head"].scale=(1.12,1.12,1.12)
 # ---------- interior do carro ----------
 CX,CY=3.2,-150
 cint=mat((.12,.12,.14),.7); seat=mat((.3,.2,.15),.8)
