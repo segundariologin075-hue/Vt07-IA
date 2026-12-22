@@ -2,8 +2,12 @@
   W=bpy.data.worlds.new("w"); sc.world=W; W.use_nodes=True; n=W.node_tree.nodes; l=W.node_tree.links
 /home/user/Vt07-IA/producao/cena.py:32: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m=bpy.data.materials.new("t"); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links
-00:00.697  image.read       | ERROR IMB_load_image_from_file_descriptor: couldn't get mapping for "/home/user/Vt07-IA/producao/assets/vit.png"
 /home/user/Vt07-IA/producao/cena.py:27: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m=bpy.data.materials.new("m"); m.use_nodes=True; b=m.node_tree.nodes["Principled BSDF"]
-00:13.067  cycles           | WARNING Colorspace  can't be converted to scene_linear: ColorSpaceTransform: empty source color space name.
-00:13.067  cycles           | WARNING Colorspace  not found, using scene linear instead
+00:21.702  cycles           | WARNING Colorspace  can't be converted to scene_linear: ColorSpaceTransform: empty source color space name.
+00:21.702  cycles           | WARNING Colorspace  not found, using scene linear instead
+00:44.919  render           | Saved: '/home/user/Vt07-IA/producao/render/h01_cinto/f_0001.png'
+01:05.511  render           | Saved: '/home/user/Vt07-IA/producao/render/h01_cinto/f_0003.png'
+01:25.437  render           | Saved: '/home/user/Vt07-IA/producao/render/h01_cinto/f_0005.png'
+01:47.996  render           | Saved: '/home/user/Vt07-IA/producao/render/h01_cinto/f_0007.png'
+02:09.343  render           | Saved: '/home/user/Vt07-IA/producao/render/h01_cinto/f_0009.png'
