@@ -68,12 +68,13 @@ function gearbox(c,vf,max,boost,dt){
 /* ---------- controles e tela de configurações ---------- */
 function applyControls(){
   const h=$('#hud'),o=opt();h.dataset.ctrl=o.ctrl;h.classList.toggle('swap',o.swap);h.classList.toggle('manual',o.gear==='manual');
-  h.style.setProperty('--s',o.size/100);
+  // em tela estreita o tamanho é limitado para os botões não ficarem um em cima do outro
+  h.style.setProperty('--s',Math.min(o.size/100,Math.max(1,innerWidth/390),o.swap?Math.max(1,(innerHeight-128)/192):9));
 }
 function paintSettings(){
   const o=opt();
   $$('[data-opt]').forEach(b=>{const[k,v]=b.dataset.opt.split(':');b.classList.toggle('on',String(o[k])===v)});
-  $('#vol').value=o.vol;$('#size').value=o.size;
+  $('#vol').value=o.vol;$('#size').value=o.size;$('#sizeval').textContent=o.size+'%';
 }
 let settingsFrom='menu';
 function openSettings(){settingsFrom=state==='race'?'race':'menu';go('settings');paintSettings()}
@@ -83,7 +84,9 @@ $('#settings').addEventListener('click',e=>{
   const b=e.target.closest('[data-opt]');if(!b)return;const[k,v]=b.dataset.opt.split(':');
   opt()[k]=v==='true'?true:v==='false'?false:v;persist();SFX.init();SFX.apply();applyControls();paintSettings();
 });
-for(const k of['vol','size'])$('#'+k).oninput=e=>{opt()[k]=+e.target.value;persist();SFX.apply();applyControls()};
+for(const k of['vol','size'])$('#'+k).oninput=e=>{opt()[k]=+e.target.value;persist();SFX.apply();applyControls();paintSettings()};
+for(const[id,d]of[['smaller',-10],['bigger',10]])$('#'+id).onclick=()=>{opt().size=clamp(opt().size+d,60,150);persist();applyControls();paintSettings()};
+addEventListener('resize',applyControls);
 $('#gu').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='race')shiftGear(race.racers[0],1)});
 $('#gd').addEventListener('pointerdown',e=>{e.preventDefault();if(state==='race')shiftGear(race.racers[0],-1)});
 addEventListener('keydown',e=>{
@@ -95,7 +98,7 @@ addEventListener('keydown',e=>{
 {const w=$('#swheel');let x0=null;
  const end=()=>{x0=null;keys.a=0;w.style.transform=''};
  w.addEventListener('pointerdown',e=>{e.preventDefault();w.setPointerCapture(e.pointerId);x0=e.clientX});
- w.addEventListener('pointermove',e=>{if(x0===null)return;keys.a=clamp((e.clientX-x0)/55,-1,1);w.style.transform=`scale(var(--s)) rotate(${keys.a*100}deg)`});
+ w.addEventListener('pointermove',e=>{if(x0===null)return;keys.a=clamp((e.clientX-x0)/55,-1,1);w.style.transform=`rotate(${keys.a*100}deg)`});
  for(const ev of['pointerup','pointercancel','lostpointercapture'])w.addEventListener(ev,end)}
 if(!['buttons','wheel'].includes(opt().ctrl))opt().ctrl='buttons';
 applyControls();

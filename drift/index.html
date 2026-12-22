@@ -69,7 +69,9 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
 .opts{display:flex;gap:8px;flex-wrap:wrap}.opts .btn{flex:1;font-size:14px;padding:10px}
 #settings small{color:var(--m);display:block;margin-top:6px}input[type=range]{width:100%;accent-color:var(--blue);touch-action:none}
 .line{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}.line .btn{padding:8px 14px;margin-left:6px}
-.pad{transform:scale(var(--s,1))}
+.pad{zoom:var(--s,1)}
+.sizer{display:flex;gap:10px;align-items:center}.sizer .btn{width:52px;padding:8px;font-size:22px}
+@media(orientation:landscape){#hud[data-ctrl=wheel] #gu{left:262px;bottom:40px}#hud[data-ctrl=wheel] #gd{left:188px;bottom:40px}#hud.swap[data-ctrl=wheel] #gu{left:auto;right:188px}#hud.swap[data-ctrl=wheel] #gd{left:auto;right:262px}}
 #hud[data-ctrl=wheel] #bl,#hud[data-ctrl=wheel] #br{display:none}
 #swheel{display:none;left:26px;bottom:26px;width:140px;height:140px;background:none;border:0}
 #swheel svg{pointer-events:none}#hud[data-ctrl=wheel] #swheel{display:grid}
@@ -122,6 +124,8 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
 <div class="screen" id="settings">
   <div class="top"><button class="btn" id="setback">← Voltar</button><div class="logo" style="font-size:18px">CONFIGURAÇÕES</div></div>
   <div class="panel">
+    <h3>Tamanho dos controles: <span id="sizeval"></span></h3>
+    <div class="sizer"><button class="btn" id="smaller" aria-label="diminuir controles">−</button><input type="range" id="size" min="60" max="150" step="5"><button class="btn" id="bigger" aria-label="aumentar controles">+</button></div>
     <h3>Câmbio</h3>
     <div class="opts"><button class="btn" data-opt="gear:auto">Automático</button><button class="btn" data-opt="gear:manual">Manual</button></div>
     <small>No manual você passa a marcha com ▲ e ▼ (teclado: E e Q).</small>
@@ -129,7 +133,6 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
     <div class="opts"><button class="btn" data-opt="ctrl:buttons">Setas ◀ ▶</button><button class="btn" data-opt="ctrl:wheel">Volante</button></div>
     <h3>Lado dos botões</h3>
     <div class="opts"><button class="btn" data-opt="swap:false">Direção à esquerda</button><button class="btn" data-opt="swap:true">Direção à direita</button></div>
-    <h3>Tamanho dos botões</h3><input type="range" id="size" min="75" max="130" step="5">
     <h3>Som</h3>
     <div class="opts"><button class="btn" data-opt="sound:true">Ligado</button><button class="btn" data-opt="sound:false">Desligado</button></div>
     <label>Volume</label><input type="range" id="vol" min="0" max="100" step="5">
