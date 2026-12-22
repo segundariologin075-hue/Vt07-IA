@@ -122,7 +122,7 @@ show.environment=skyEnv(canvasTex(512,256,(g,w,h)=>{const gr=g.createLinearGradi
 {const f=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.8,.3,64),std(0x151c2c,{metalness:.7,roughness:.28}));f.position.y=-.16;f.receiveShadow=true;show.add(f);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.7,.05,8,96),new THREE.MeshBasicMaterial({color:0x1e7bff,toneMapped:false}));ring.rotation.x=Math.PI/2;show.add(ring)}
 let showCar=null,previewId=save.car;
-function refreshShow(){if(showCar)show.remove(showCar);const st=save.cars[previewId]||{paint:'#9aa3ad',acc:{}};showCar=makeCar(previewId,st.paint,st.acc);show.add(showCar)}
+function refreshShow(){if(showCar)show.remove(showCar);const st=save.cars[previewId]||{paint:car(previewId).color||'#9aa3ad',acc:car(previewId).stock||{}};showCar=makeCar(previewId,st.paint,st.acc);show.add(showCar)}
 
 /* ---------- pista ---------- */
 const N=480,HALF=11;
@@ -287,8 +287,8 @@ function placeCamera(me,dt){
   if(camera.near!==near||camera.fov!==fov){camera.near=near;camera.fov=fov;camera.updateProjectionMatrix()}
   if(fp){const e=r.cockpit.userData.eye,x=me.pos.x+Math.cos(me.h)*EYE_X-dirx*.22,z=me.pos.z-Math.sin(me.h)*EYE_X-dirz*.22;
     camera.position.set(x+jx,e+jy,z);camera.lookAt(x+dirx*10,e-(port?2.2:1.5),z+dirz*10);return}
-  const back=port?10.5:8.6,mx=sp>8?dirx*.5+me.vel.x/sp*.5:dirx,mz=sp>8?dirz*.5+me.vel.z/sp*.5:dirz;
-  const goal=new THREE.Vector3(me.pos.x-mx*back,port?4.8:3.7,me.pos.z-mz*back);
+  const back=port?9:7,mx=sp>8?dirx*.5+me.vel.x/sp*.5:dirx,mz=sp>8?dirz*.5+me.vel.z/sp*.5:dirz;
+  const goal=new THREE.Vector3(me.pos.x-mx*back,port?4.2:3,me.pos.z-mz*back);
   if(r.snap){camera.position.copy(goal);r.snap=false}else camera.position.lerp(goal,Math.min(1,dt*6));
   camera.position.y+=jy;camera.lookAt(me.pos.x+mx*6+jx,1.3+jy,me.pos.z+mz*6);
 }
@@ -303,7 +303,7 @@ function startRace(i){
   const ph=PHASES[i],tr=buildTrack(ph),rand=rng(ph.seed+5),names=['Você','Rafa','Bia','Duda','Léo'],racers=[];
   for(let k=0;k<5;k++){
     const me=k===0,id=me?save.car:CARS[clamp(Math.floor(i/2)+(k%3),0,CARS.length-1)].id;
-    const st=me?save.cars[save.car]:{paint:PAINTS[(k*3+i)%PAINTS.length],acc:{spoiler:k%2?'sp1':null,rims:k===3?'black':null}};
+    const st=me?save.cars[save.car]:{paint:PAINTS[(k*3+i)%PAINTS.length],acc:{ai:1,spoiler:k%2?'sp1':null,rims:k===3?'black':null}};
     const s=me?stats(id):{speed:44+i*2.3+k*1.1,acc:19+i*1.5,grip:7.5,turn:2.7,surface:.1,nitro:1};
     const idx=N-4-Math.floor(k/2)*4,off=(k%2?-1:1)*4;
     const pos=tr.P[idx].clone().addScaledVector(tr.S[idx],off),mesh=makeCar(id,st.paint,st.acc);tr.scene.add(mesh);

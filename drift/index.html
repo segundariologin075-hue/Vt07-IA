@@ -91,6 +91,8 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
     <button class="btn go" data-go="phases">🏁 CORRER</button>
     <button class="btn" data-go="garage">🔧 GARAGEM</button>
     <button class="btn" id="openset">⚙️ Configurações</button>
+    <button class="btn" id="credbtn" onclick="credits.hidden=!credits.hidden">©️ Créditos</button>
+    <div class="panel" id="credits" hidden style="font-size:12px">Modelos 3D (CC BY 4.0, simplificados e recoloridos):<br>Toyota Supra: Ai 3D Designs, sketchfab.com/AiDesigner1<br>Porsche 911 GT3 RS: musiss, sketchfab.com<br>Nissan Skyline R34: Arifido, sketchfab.com<br>creativecommons.org/licenses/by/4.0/</div>
     <button class="btn" id="help">❔ Como jogar</button>
     <div class="panel" id="helptxt" hidden>O carro acelera sozinho. Vire com as setinhas ◀ ▶ ou com o volante (escolha em ⚙️ Configurações), segure <b>DRIFT</b> na curva para derrapar e ganhar dinheiro extra, <b>NITRO</b> para disparar e <b>FREIO</b> para reduzir. Na garagem, arraste o carro para girar e use ▲ para melhorar motor, aceleração, manuseio e nitro. O botão 📷 troca entre a câmera atrás do carro e a primeira pessoa. No teclado: setas, espaço (drift), Shift (nitro), C (câmera). Chegue entre os 3 primeiros para liberar a próxima fase. Deitar o celular dá uma visão melhor.</div>
   </div>
@@ -149,6 +151,14 @@ table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px s
 <script src="three.min.js"></script>
 <script src="game.js"></script>
 <script src="cars.js"></script>
+<script>const MODEL_DATA={};</script>
+<script src="models/supra_hi.js"></script>
+<script src="models/supra_lo.js"></script>
+<script src="models/porsche_hi.js"></script>
+<script src="models/porsche_lo.js"></script>
+<script src="models/r34_hi.js"></script>
+<script src="models/r34_lo.js"></script>
+<script src="models/load.js"></script>
 <script src="pro.js"></script>
 <script src="settings.js"></script>
 </body>
