@@ -8,16 +8,20 @@ sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'
 sc.cycles.samples=int(os.environ.get("SAMPLES",10)); sc.cycles.use_denoising=True; sc.cycles.max_bounces=3
 sc.render.resolution_x,sc.render.resolution_y=478,850; sc.render.fps=30
 sc.render.image_settings.file_format='PNG'; sc.render.filepath=HERE+"/render/f_"
-sc.view_settings.view_transform='Standard'; sc.view_settings.exposure=-0.2
+sc.view_settings.view_transform='AgX'; sc.view_settings.exposure=0.15
+try: sc.view_settings.look='AgX - Medium High Contrast'
+except Exception: pass
 # céu físico + sol
 W=bpy.data.worlds.new("w"); sc.world=W; W.use_nodes=True; n=W.node_tree.nodes; l=W.node_tree.links
 tc=n.new("ShaderNodeTexCoord"); sp=n.new("ShaderNodeSeparateXYZ"); cr=n.new("ShaderNodeValToRGB")
 l.new(tc.outputs["Generated"],sp.inputs[0]); l.new(sp.outputs["Z"],cr.inputs[0])
 cr.color_ramp.elements[0].position=0.0; cr.color_ramp.elements[0].color=(.62,.82,1,1)
-cr.color_ramp.elements[1].position=0.75; cr.color_ramp.elements[1].color=(.08,.38,1,1)
+cr.color_ramp.elements[1].position=0.8; cr.color_ramp.elements[1].color=(.10,.42,.95,1)
+e=cr.color_ramp.elements.new(0.12); e.color=(1,.86,.66,1)
+e=cr.color_ramp.elements.new(0.35); e.color=(.55,.78,1,1)
 l.new(cr.outputs[0],n["Background"].inputs[0]); n["Background"].inputs[1].default_value=1.25
-sun=bpy.data.objects.new("sun",bpy.data.lights.new("sun",'SUN')); sun.data.energy=2.2; sun.data.angle=math.radians(1.2); sun.data.color=(1,.95,.85)
-sun.rotation_euler=(math.radians(52),0,math.radians(35)); sc.collection.objects.link(sun)
+sun=bpy.data.objects.new("sun",bpy.data.lights.new("sun",'SUN')); sun.data.energy=3.4; sun.data.angle=math.radians(1.2); sun.data.color=(1,.86,.68)
+sun.rotation_euler=(math.radians(62),0,math.radians(48)); sc.collection.objects.link(sun)
 
 def mat(c,rough=.55,emit=0,metal=0):
     m=bpy.data.materials.new("m"); m.use_nodes=True; b=m.node_tree.nodes["Principled BSDF"]
