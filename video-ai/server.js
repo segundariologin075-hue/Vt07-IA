@@ -26,10 +26,16 @@ function send(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
-function readBody(req) {
+function mockStatus(id) {
+  const t0 = mockJobs.get(id);
+  if (!t0) return { status: 'failed', error: 'vídeo não encontrado' };
+  const s = (Date.now() - t0) / 1000;
+  return s < 3 ? { status: 'queued' } : s < 7 ? { status: 'processing' } : { status: 'completed', videoUrl: '/mock.mp4' };
+}
+function readBody(req, limit = 20000) {
   return new Promise((resolve, reject) => {
     let d = '';
-    req.on('data', c => { d += c; if (d.length > 20000) { reject(new Error('corpo grande demais')); req.destroy(); } });
+    req.on('data', c => { d += c; if (d.length > limit) { reject(new Error('corpo grande demais')); req.destroy(); } });
     req.on('end', () => { try { resolve(JSON.parse(d || '{}')); } catch { reject(new Error('JSON inválido')); } });
   });
 }
@@ -62,18 +68,53 @@ async function createVideo({ script, avatarId, voiceId }) {
 }
 async function getVideo(id) {
   if (MOCK) {
-    const t0 = mockJobs.get(id);
-    if (!t0) return { status: 'failed', error: 'vídeo não encontrado' };
-    const s = (Date.now() - t0) / 1000;
-    if (s < 3) return { status: 'queued' };
-    if (s < 7) return { status: 'processing' };
-    return { status: 'completed', videoUrl: '/mock.mp4' };
+    return mockStatus(id);
   }
   const out = await heygen('GET', '/v3/videos/' + encodeURIComponent(id));
   const status = String(pick(out, 'data.status', 'status') || 'processing').toLowerCase();
   if (status === 'completed') return { status, videoUrl: pick(out, 'data.video_url', 'video_url') };
   if (status === 'failed' || status === 'cancelled') return { status: 'failed', error: pick(out, 'data.failure_message', 'failure_message', 'data.error.message', 'error.message') || 'falhou' };
   return { status: status === 'queued' || status === 'pending' ? 'queued' : 'processing' };
+}
+
+// ---------- animar imagem (Runway) ----------
+const RUNWAY_KEY = process.env.RUNWAYML_API_SECRET || '';
+const RUNWAY_MOCK = process.env.MOCK === '1' || !RUNWAY_KEY;
+const RUNWAY_BASE = process.env.RUNWAYML_BASE_URL || 'https://api.dev.runwayml.com';
+const RUNWAY_MODEL = 'gen4.5';
+const MAX_PROMPT = 1000;
+const RATIOS = ['1280:720', '720:1280', '960:960'];
+const REALISM = ' Photorealistic, natural and subtle motion, realistic physics and lighting, keep the same face, identity and details as the input image, stable camera, no distortion.';
+
+async function runway(method, p, body) {
+  const r = await fetch(RUNWAY_BASE + p, {
+    method,
+    headers: { Authorization: 'Bearer ' + RUNWAY_KEY, 'X-Runway-Version': '2024-11-06', 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await r.text();
+  let json; try { json = JSON.parse(text); } catch { json = { raw: text.slice(0, 300) }; }
+  if (!r.ok) throw Object.assign(new Error('O Runway recusou o pedido (HTTP ' + r.status + ')'), { detail: json });
+  return json;
+}
+async function createAnimation({ image, prompt, ratio, duration, realism }) {
+  if (RUNWAY_MOCK) {
+    const id = 'mock_' + Date.now();
+    mockJobs.set(id, Date.now());
+    return { id };
+  }
+  let promptText = prompt;
+  if (realism && (promptText + REALISM).length <= MAX_PROMPT) promptText += REALISM;
+  const out = await runway('POST', '/v1/image_to_video', { model: RUNWAY_MODEL, promptImage: image, promptText, ratio, duration });
+  if (!out.id) throw Object.assign(new Error('Resposta do Runway sem id de tarefa'), { detail: out });
+  return { id: out.id };
+}
+async function getAnimation(id) {
+  if (RUNWAY_MOCK) return mockStatus(id);
+  const out = await runway('GET', '/v1/tasks/' + encodeURIComponent(id));
+  if (out.status === 'SUCCEEDED') return { status: 'completed', videoUrl: out.output && out.output[0] };
+  if (out.status === 'FAILED' || out.status === 'CANCELLED') return { status: 'failed', error: out.failure || 'falhou' };
+  return { status: out.status === 'RUNNING' ? 'processing' : 'queued' };
 }
 
 // limite simples por IP: 10 pedidos de criação por minuto
@@ -86,7 +127,24 @@ function limited(ip) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
-    if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mock: MOCK, maxScript: MAX_SCRIPT });
+    if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mock: MOCK, maxScript: MAX_SCRIPT, animMock: RUNWAY_MOCK, maxPrompt: MAX_PROMPT });
+    // só JSON: impede que outro site aberto no navegador dispare gerações pagas neste servidor
+    if (req.method === 'POST' && !String(req.headers['content-type'] || '').startsWith('application/json')) return send(res, 415, { error: 'Envie JSON.' });
+    if (req.method === 'POST' && url.pathname === '/api/animations') {
+      if (limited(req.socket.remoteAddress)) return send(res, 429, { error: 'Muitos pedidos. Espere um minuto.' });
+      const b = await readBody(req, 7000000);
+      const image = String(b.image || ''), prompt = clean(b.prompt, MAX_PROMPT + 1);
+      if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(image)) return send(res, 400, { error: 'Escolha uma imagem (JPG, PNG ou WebP).' });
+      if (image.length > 5000000) return send(res, 400, { error: 'Imagem grande demais (máximo 5 MB).' });
+      if (!prompt) return send(res, 400, { error: 'Escreva como a imagem deve se mexer.' });
+      if (prompt.length > MAX_PROMPT) return send(res, 400, { error: `Prompt longo demais (máximo ${MAX_PROMPT} caracteres).` });
+      if (b.consent !== true) return send(res, 400, { error: 'Confirme que você tem direito de usar a imagem.' });
+      const ratio = RATIOS.includes(b.ratio) ? b.ratio : '720:1280';
+      const duration = b.duration === 10 ? 10 : 5;
+      return send(res, 200, await createAnimation({ image, prompt, ratio, duration, realism: b.realism !== false }));
+    }
+    const a = url.pathname.match(/^\/api\/animations\/([\w.-]{1,120})$/);
+    if (req.method === 'GET' && a) return send(res, 200, await getAnimation(a[1]));
     if (req.method === 'POST' && url.pathname === '/api/videos') {
       if (limited(req.socket.remoteAddress)) return send(res, 429, { error: 'Muitos pedidos. Espere um minuto.' });
       const b = await readBody(req);
@@ -102,7 +160,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET') {
       let rel = url.pathname === '/' ? '/index.html' : url.pathname;
-      if (rel === '/mock.mp4' && !MOCK) rel = '/__none';
+      if (rel === '/mock.mp4' && !MOCK && !RUNWAY_MOCK) rel = '/__none';
       const file = path.normalize(path.join(PUBLIC, rel));
       if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
       fs.readFile(file, (e, data) => {
@@ -118,4 +176,4 @@ const server = http.createServer(async (req, res) => {
     send(res, 502, { error: e.message || 'erro interno', detail: e.detail && typeof e.detail === 'object' ? (e.detail.message || e.detail.error || undefined) : undefined });
   }
 });
-server.listen(PORT, HOST, () => console.log(`VT Vídeos em http://${HOST}:${PORT}  (${MOCK ? 'MODO TESTE, sem chave: não gera vídeo real' : 'HeyGen'})`));
+server.listen(PORT, HOST, () => console.log(`VT Vídeos em http://${HOST}:${PORT}  (animar imagem: ${RUNWAY_MOCK ? 'TESTE' : 'Runway'} | pessoa falando: ${MOCK ? 'TESTE' : 'HeyGen'})`));

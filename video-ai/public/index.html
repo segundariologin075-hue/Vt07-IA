@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#05070b">
-<title>VT Vídeos — pessoa falando</title>
+<title>VT Vídeos</title>
 <style>
 :root{--bg:#05070b;--panel:#0d121b;--panel2:#131a27;--line:#1f2a3d;--blue:#1e7bff;--blue2:#5aa2ff;--text:#fff;--muted:#8a97ad}
 *{box-sizing:border-box}
@@ -32,13 +32,38 @@ button.go:disabled{opacity:.5;cursor:not-allowed}
 video{width:100%;max-height:70vh;border-radius:14px;background:#000;margin-top:6px}
 .dl{display:inline-block;margin-top:10px;color:var(--blue2)}
 .banner{background:#1b1405;border:1px solid #5a4410;color:#f1d58a;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:14px;display:none}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tab{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:11px;font:inherit;cursor:pointer}.tab.on{background:var(--blue);color:#fff;font-weight:700}
+.drop{display:flex;flex-direction:column;align-items:center;gap:10px;border:1px dashed var(--blue2);border-radius:14px;padding:18px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px;color:var(--blue2);margin:0}
+.drop img{max-width:100%;max-height:320px;border-radius:10px}
+select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+.err{margin:0 0 14px}
 small.h{color:var(--muted);font-size:12px;display:block;margin-top:5px}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="brand"><div class="logo">VT</div><h1>VT <span>VÍDEOS</span></h1></div>
-  <p class="sub">Escreva o que a pessoa vai falar e gere um vídeo curto.</p>
+  <p class="sub">Anime uma imagem ou faça uma pessoa falar.</p>
+  <div class="tabs"><button class="tab on" data-tab="anim">Animar imagem</button><button class="tab" data-tab="talk">Pessoa falando</button></div>
+
+  <div id="anim">
+  <div class="banner" id="amock">Modo teste: nenhuma chave do Runway configurada. O vídeo mostrado é só um exemplo, não é a sua imagem animada.</div>
+  <div class="card">
+    <label for="file">Imagem</label>
+    <label class="drop" for="file"><span id="dtext">Toque para enviar uma imagem</span><img id="prev" alt="Prévia da imagem" hidden></label>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <label for="prompt">Como ela deve se mexer</label>
+    <textarea id="prompt" maxlength="1000" placeholder="Ex.: a pessoa sorri, pisca e vira levemente a cabeça; o cabelo se move com o vento"></textarea>
+    <small class="h">Descreva o movimento e a câmera. Se o resultado não seguir o pedido, tente em inglês.</small>
+    <label for="dur">Duração</label>
+    <select id="dur"><option value="5">5 segundos</option><option value="10">10 segundos (custa mais)</option></select>
+    <label class="chk"><input type="checkbox" id="realism" checked><span>Reforçar realismo (movimento natural, mesmo rosto e detalhes)</span></label>
+    <label class="chk"><input type="checkbox" id="aconsent"><span>Tenho direito de usar esta imagem, e quem aparece nela autorizou. Não vou usar para enganar, expor ou constranger ninguém.</span></label>
+    <button class="go" id="ago">ANIMAR IMAGEM</button>
+  </div>
+  </div>
+
+  <div id="talk" hidden>
   <div class="banner" id="mock">Modo teste: nenhuma chave do HeyGen configurada, então o vídeo mostrado é só um exemplo.</div>
 
   <div class="card">
@@ -54,41 +79,72 @@ small.h{color:var(--muted);font-size:12px;display:block;margin-top:5px}
 
     <label class="chk"><input type="checkbox" id="consent"><span>Confirmo que o avatar é do próprio serviço ou de uma pessoa que autorizou o uso da imagem e da voz. Não vou usar para enganar ninguém nem imitar alguém sem permissão.</span></label>
     <button class="go" id="go">GERAR VÍDEO</button>
-    <div class="err" id="err"></div>
   </div>
+
+  </div>
+  <div class="err" id="err" role="alert"></div>
 
   <div class="card status" id="status"><div class="ring" id="ring"></div><div id="msg">Enviando…</div></div>
   <div class="card" id="result" style="display:none"><b>Seu vídeo está pronto</b><video id="vid" controls playsinline></video><a class="dl" id="dl" target="_blank" rel="noopener">Abrir / baixar vídeo</a></div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
-let timer=null;
-fetch('/api/config').then(r=>r.json()).then(c=>{$('#max').textContent=c.maxScript;$('#script').maxLength=c.maxScript;if(c.mock){$('#mock').style.display='block';$('#avatar').placeholder='(modo teste: pode ficar vazio)'}});
-$('#script').oninput=e=>{$('#n').textContent=e.target.value.length};
-function fail(t){clearTimeout(timer);$('#err').textContent=t;$('#err').classList.add('show');$('#status').classList.remove('show');$('#go').disabled=false}
-$('#go').onclick=async()=>{
+// ---------- abas ----------
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  if($('#go').disabled)return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  $('#anim').hidden=t.dataset.tab!=='anim';$('#talk').hidden=t.dataset.tab!=='talk';
   $('#err').classList.remove('show');$('#result').style.display='none';
-  $('#go').disabled=true;$('#status').classList.add('show');$('#ring').style.display='';$('#msg').textContent='Enviando…';
+});
+// ---------- animar imagem ----------
+let image=null,ratio='720:1280';
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
   try{
-    const r=await fetch('/api/videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({script:$('#script').value,avatarId:$('#avatar').value,voiceId:$('#voice').value,consent:$('#consent').checked})});
-    const j=await r.json();if(!r.ok)return fail(j.error||'Erro ao enviar');
-    poll(j.id,0);
-  }catch(e){fail('Não consegui falar com o servidor.')}
+    // reduz para no máximo 1280 px e converte para JPEG (fica bem abaixo dos 5 MB)
+    const bmp=await createImageBitmap(f);
+    const k=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+    image=c.toDataURL('image/jpeg',0.92);
+    const r=bmp.width/bmp.height;ratio=r>1.2?'1280:720':r<0.83?'720:1280':'960:960';
+    $('#prev').src=image;$('#prev').hidden=false;$('#dtext').textContent='Trocar imagem';$('#err').classList.remove('show');
+  }catch{image=null;$('#prev').hidden=true;fail('Não consegui abrir essa imagem. Use JPG, PNG ou WebP.')}
 };
-const LABEL={queued:'Na fila…',processing:'Gerando o vídeo (pode levar alguns minutos)…'};
-async function poll(id,tries){
-  if(tries>240)return fail('Demorou demais. Tente de novo mais tarde.');
+$('#ago').onclick=()=>{
+  if(!image)return fail('Envie uma imagem primeiro.');
+  start('/api/animations',{image,prompt:$('#prompt').value,ratio,duration:Number($('#dur').value),realism:$('#realism').checked,consent:$('#aconsent').checked});
+};
+
+let timer=null;
+fetch('/api/config').then(r=>r.json()).then(c=>{$('#max').textContent=c.maxScript;$('#script').maxLength=c.maxScript;if(c.animMock)$('#amock').style.display='block';if(c.mock){$('#mock').style.display='block';$('#avatar').placeholder='(modo teste: pode ficar vazio)'}});
+$('#script').oninput=e=>{$('#n').textContent=e.target.value.length};
+function fail(t){clearTimeout(timer);busy(false);$('#err').textContent=t;$('#err').classList.add('show');$('#status').classList.remove('show')}
+function busy(v){$('#go').disabled=v;$('#ago').disabled=v}
+async function start(api,body){
+  clearTimeout(timer);$('#err').classList.remove('show');$('#result').style.display='none';
+  busy(true);$('#status').classList.add('show');$('#msg').textContent='Enviando…';
   try{
-    const r=await fetch('/api/videos/'+encodeURIComponent(id));const j=await r.json();
+    const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json();if(!r.ok)return fail(j.error||'Erro ao enviar');
+    poll(api,j.id,0);
+  }catch(e){fail('Não consegui falar com o servidor.')}
+}
+$('#go').onclick=()=>start('/api/videos',{script:$('#script').value,avatarId:$('#avatar').value,voiceId:$('#voice').value,consent:$('#consent').checked});
+const LABEL={queued:'Na fila…',processing:'Gerando o vídeo (pode levar alguns minutos)…'};
+async function poll(api,id,tries){
+  if(tries>180)return fail('Demorou demais. Tente de novo mais tarde.');
+  try{
+    const r=await fetch(api+'/'+encodeURIComponent(id));const j=await r.json();
     if(!r.ok)return fail(j.error||'Erro ao consultar');
     if(j.status==='completed'&&j.videoUrl){
-      $('#status').classList.remove('show');$('#go').disabled=false;
+      $('#status').classList.remove('show');busy(false);
       $('#vid').src=j.videoUrl;$('#dl').href=j.videoUrl;$('#result').style.display='block';return;
     }
     if(j.status==='failed')return fail('Falhou: '+(j.error||'erro desconhecido'));
     $('#msg').textContent=LABEL[j.status]||LABEL.processing;
   }catch(e){}
-  timer=setTimeout(()=>poll(id,tries+1),3000);
+  timer=setTimeout(()=>poll(api,id,tries+1),5000);
 }
 </script>
 </body>
